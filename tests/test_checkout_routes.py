@@ -95,6 +95,46 @@ def test_item_that_became_unavailable_is_409_and_cart_is_kept(checkout_client, s
     assert OrderRepository(settings).list_all() == []
 
 
+def test_cart_reflects_a_price_change_before_checkout(checkout_client, settings):
+    add_to_cart(checkout_client, 2, 2)
+    update_item(settings, 2, price=3.00)
+
+    response = checkout_client.get("/cart")
+    assert response.status_code == 200
+    cart = response.json()
+    assert cart["items"][0]["unit_price"] == 3.0
+    assert cart["total"] == 6.0
+
+
+def test_checkout_order_replace_failure_preserves_cart_and_orders(
+    checkout_client, settings, monkeypatch
+):
+    add_to_cart(checkout_client, 1, 1)
+    orders_before = settings.orders_file.read_bytes()
+    cart_before = settings.carts_file.read_bytes()
+
+    attempted = []
+
+    def fail_replace(source, destination):
+        attempted.append((source, destination, json.loads(source.read_text(encoding="utf-8"))))
+        raise OSError("Simulated order file replacement failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("app.repositories.json_repository.os.replace", fail_replace)
+        with TestClient(app, raise_server_exceptions=False) as client:
+            response = client.post("/checkout", headers=checkout_client.headers)
+
+    [(temporary, destination, records)] = attempted
+    assert destination == settings.orders_file
+    assert records[0]["customer_id"] == 1
+    assert not temporary.exists()
+    assert response.status_code == 500
+    assert settings.orders_file.read_bytes() == orders_before
+    assert settings.carts_file.read_bytes() == cart_before
+    assert OrderRepository(settings).list_all() == []
+    assert list(settings.data_dir.glob(".orders.json.*")) == []
+
+
 def test_empty_cart_is_409(checkout_client):
     response = checkout_client.post("/checkout")
     assert response.status_code == 409

@@ -1,0 +1,30 @@
+services:
+  backend:
+    image: snackoverflow-backend:m3-release
+    build:
+      context: ../..
+      dockerfile: docs/milestone3/Dockerfile.backend
+    environment:
+      SNACKOVERFLOW_DATA_DIR: /opt/snackoverflow/data
+      SNACKOVERFLOW_JWT_SECRET: ${SNACKOVERFLOW_JWT_SECRET:-snackoverflow-local-docker-demo}
+    volumes:
+      - demo-data:/opt/snackoverflow/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  frontend:
+    image: snackoverflow-frontend:m3-release
+    build:
+      context: ../..
+      dockerfile: docs/milestone3/Dockerfile.frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SNACKOVERFLOW_PORT:-8080}:80"
+
+volumes:
+  demo-data:

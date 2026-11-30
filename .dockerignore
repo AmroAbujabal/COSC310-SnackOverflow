@@ -1,0 +1,10 @@
+**
+!app/
+!app/**
+!data/
+!data/**
+!docs/
+!docs/milestone3/
+!docs/milestone3/nginx.conf
+!requirements.txt
+**/__pycache__/

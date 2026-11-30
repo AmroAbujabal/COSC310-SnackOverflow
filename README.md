@@ -34,6 +34,44 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
+## Running with Docker
+
+Install Docker with the Compose plugin and start Docker. Run the following
+commands from the repository root.
+
+To build and launch from source:
+
+```bash
+docker compose -f docs/milestone3/docker-compose.yml up --build -d --wait
+```
+
+To launch the submitted release, put both image archives and the submitted
+`docker-compose.yml` in one folder, then run these commands from that folder:
+
+```bash
+docker image load -i frontend-m3.tar
+docker image load -i backend-m3.tar
+docker compose up -d --no-build --pull never --wait
+```
+
+Open http://localhost:8080/ for the customer app, http://localhost:8080/management
+for management, and http://localhost:8080/docs for the API. If port 8080 is
+occupied, set `SNACKOVERFLOW_PORT` before starting Compose and use that port.
+
+Use the demo credentials below for management and register a customer from the
+home page. Add an item to the customer's cart, check out, and verify the order
+appears in order history. To demonstrate repricing, add an item, change its
+price as a manager, then reopen the cart before checking out. To demonstrate
+availability validation, mark a cart item unavailable as a manager and try
+checking out. Checkout should reject it and keep the cart.
+
+The backend initializes a fresh Docker volume from the JSON packaged in its
+image. JSON changes survive container replacement. To stop and keep the data,
+run `docker compose down`. To delete the demo data and start from the packaged
+JSON again, run `docker compose down --volumes`. For a source launch, include
+`-f docs/milestone3/docker-compose.yml` after `docker compose` in either command.
+
+
 ## Running the app
 
 ```bash
@@ -96,6 +134,16 @@ The demo accounts are stored in the repository's seed JSON files. If you use a s
 Representative restaurant data is stored in `data/restaurants.json`.
 
 The data folder can be changed with the `SNACKOVERFLOW_DATA_DIR` environment variable. Tests point the app at a temporary folder so the committed data is never modified.
+
+The backend image copies the repository's `data/` directory. Refresh the
+reference copies in `docs/milestone3/data/` when the release seed data changes.
+
+Shared JSON repositories write a temporary file beside the destination and
+replace the destination only after the write completes. This protects a single
+file from a partial write. Checkout saves the order before clearing the cart
+and attempts to remove the order if cart clearing fails. These are separate
+writes, so a process crash or a failed rollback can still leave both records.
+
 
 ## Running tests
 
