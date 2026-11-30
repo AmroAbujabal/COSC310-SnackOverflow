@@ -58,6 +58,10 @@ Open http://localhost:8080/ for the customer app, http://localhost:8080/manageme
 for management, and http://localhost:8080/docs for the API. If port 8080 is
 occupied, set `SNACKOVERFLOW_PORT` before starting Compose and use that port.
 
+The fallback JWT secret is for local demos only. Set
+`SNACKOVERFLOW_JWT_SECRET` to a strong, private value before starting Docker
+Compose for any deployment.
+
 Use the demo credentials below for management and register a customer from the
 home page. Add an item to the customer's cart, check out, and verify the order
 appears in order history. To demonstrate repricing, add an item, change its
