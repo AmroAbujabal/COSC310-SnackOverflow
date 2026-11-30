@@ -1,4 +1,6 @@
 import json
+import os
+import tempfile
 from pathlib import Path
 from typing import Generic, TypeVar
 
@@ -25,11 +27,22 @@ class JsonRepository(Generic[ModelT]):
 
     def _save(self, records: list[ModelT]) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        self._path.write_text(
-            json.dumps([record.model_dump() for record in records], indent=2)
-            + "\n",
-            encoding="utf-8",
-        )
+        temporary_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=self._path.parent,
+                prefix=f".{self._path.name}.",
+                delete=False,
+            ) as temporary:
+                temporary_path = Path(temporary.name)
+                json.dump([record.model_dump() for record in records], temporary, indent=2)
+                temporary.write("\n")
+            os.replace(temporary_path, self._path)
+        finally:
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
 
     @staticmethod
     def _next_id(existing_ids: list[int]) -> int:
