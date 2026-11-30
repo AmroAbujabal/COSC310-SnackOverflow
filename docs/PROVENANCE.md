@@ -314,6 +314,18 @@ Each team member adds their own entries in the same PR as the work they describe
 - Label: AI-GENERATED
 - AI tool: OpenAI coding assistant
 - Purpose: Package the two services for Docker and protect existing JSON data if a replacement fails.
-- Influence: Al-Munther approved routing through nginx, using a named Docker volume, and limiting the persistence change to JsonRepository. The assistant implemented those choices and extended checkout regression coverage.
-- Validation: The Python suite passed 228 tests. Both Docker images built and the checkout smoke check passed through nginx on current main plus these branch changes.
-- PR: Pending
+- Influence: I approved routing through nginx, using a named Docker volume, and limiting the persistence change to JsonRepository. The assistant implemented those choices and extended checkout regression coverage.
+- Validation: I ran the tests python suite passed 228 tests. Both Docker images built and the checkout smoke check passed through nginx on current main plus these branch changes.
+- PR: #61
+---
+
+## Entry 25 — Order State Machine
+
+- Student(s): Amro
+- Artifact: app/models/order.py, app/repositories/order_repository.py, app/services/order_service.py, app/services/exceptions.py, docs/requirements.md, tests/test_order_models.py, tests/test_order_repository.py, tests/test_order_transitions.py
+- Label: AI-GENERATED
+- AI tool: Claude
+- Purpose: Full order status set and one central transition table (ALLOWED_TRANSITIONS, check_transition, OrderService.change_status) that every status change goes through, so delivery and reports can build on it.
+- Influence: I chose the statuses, the allowed moves (one step forward; cancel only while placed or accepted) and that delivery owns out_for_delivery/delivered. AI wrote the code and tests test-first. Reviews led to one name for the lock and a typed table; a review also found two existing checkout risks (undo deleting an accepted order, reused ids), left for the reliability work.
+- Validation: Ran `python -m pytest -v` (259 passed; data/ unchanged). Allowed preparing → cancelled on purpose and confirmed the tests fail, then restored it.
+- PR: #56
