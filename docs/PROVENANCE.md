@@ -304,6 +304,19 @@ Each team member adds their own entries in the same PR as the work they describe
 - Validation: Ran `python -m pytest -q` (224 passed). Verified in a browser using isolated seed data: account registration/sign-in/profile update/sign-out, menu browsing, add/update cart quantity, checkout, and order history/detail.
 - PR: Pending.
 
+
+---
+
+## M3 Docker setup and JSON write reliability
+
+- Student(s): Al-Munther
+- Artifact: Docker and demo files in docs/milestone3, .dockerignore, README.md, app/repositories/json_repository.py, tests/test_checkout_routes.py
+- Label: AI-GENERATED
+- AI tool: OpenAI coding assistant
+- Purpose: Package the two services for Docker and protect existing JSON data if a replacement fails.
+- Influence: I approved routing through nginx, using a named Docker volume, and limiting the persistence change to JsonRepository. The assistant implemented those choices and extended checkout regression coverage.
+- Validation: I ran the tests python suite passed 228 tests. Both Docker images built and the checkout smoke check passed through nginx on current main plus these branch changes.
+- PR: #61
 ---
 
 ## Entry 25 — Order State Machine
