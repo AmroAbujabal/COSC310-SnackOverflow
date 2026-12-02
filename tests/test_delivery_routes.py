@@ -191,6 +191,8 @@ def test_owner_creates_delivery_for_own_restaurant(delivery_client):
     assert response.json()["order_id"] == 1
     assert response.json()["status"] == "pending"
     assert response.json()["driver_id"] is None
+    assert response.json()["restaurant_name"] == "Pretty Pizza"
+    assert response.json()["delivery_address"] == "123 Test Street"
 
 
 def test_admin_creates_delivery(delivery_client):
@@ -198,6 +200,8 @@ def test_admin_creates_delivery(delivery_client):
 
     assert response.status_code == 201
     assert response.json()["order_id"] == 1
+    assert response.json()["restaurant_name"] == "Pretty Pizza"
+    assert response.json()["delivery_address"] == "123 Test Street"
 
 
 def test_owner_cannot_create_delivery_for_another_restaurant(delivery_client):
@@ -377,12 +381,6 @@ def test_pickup_moves_order_to_out_for_delivery(delivery_client):
     assert response.status_code == 200
     assert response.json()["status"] == "picked_up"
 
-    # The order should have moved to out_for_delivery.
-    from app.repositories.order_repository import OrderRepository
-    from app.core.config import Settings
-
-    orders = OrderRepository(Settings(data_dir=delivery_client.app.state.data_dir)) if False else None
-
     # Verify through the API as an admin.
     log_in_as(9, role="admin")
     order_response = delivery_client.get("/orders/1")
@@ -455,3 +453,35 @@ def test_delivery_routes_require_authentication(
     )
 
     assert response.status_code == 401
+
+def test_driver_can_see_delivery_destination(delivery_client):
+    delivery = create_delivery_as_admin(delivery_client)
+    delivery_id = delivery.json()["id"]
+
+    assigned = assign_driver_as_admin(delivery_client, delivery_id)
+    assert assigned.status_code == 200
+
+    log_in_as(3, role="driver")
+
+    response = delivery_client.get("/deliveries")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["restaurant_name"] == "Pretty Pizza"
+    assert response.json()[0]["delivery_address"] == "123 Test Street"
+
+def test_assigned_driver_cannot_cancel_delivery(delivery_client):
+    delivery = create_delivery_as_admin(delivery_client)
+    delivery_id = delivery.json()["id"]
+
+    assigned = assign_driver_as_admin(delivery_client, delivery_id)
+    assert assigned.status_code == 200
+
+    log_in_as(3, role="driver")
+
+    response = delivery_client.patch(
+        f"/deliveries/{delivery_id}/progress",
+        json={"status": "cancelled"},
+    )
+
+    assert response.status_code == 403

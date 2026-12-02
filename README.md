@@ -132,42 +132,6 @@ All four accounts use Argon2 password hashes in data/customers.json. The plainte
 
 Open http://127.0.0.1:8000/management and sign in with the admin or owner account to demonstrate restaurant management.
 
-The committed JSON seed data includes four local/demo-only accounts, covering all supported user roles, so the application can be demonstrated without manually creating accounts.
-
-All four accounts use Argon2 password hashes in data/customers.json. The plaintext passwords below are provided only for local coursework demonstrations. Do not reuse these credentials or use them in a deployed environment.
-
-Role
-
-Email (login username)
-
-Demo password
-
-Admin
-
-admin@snackoverflow.demo
-
-AdminDemo2026!
-
-Owner
-
-owner@snackoverflow.demo
-
-OwnerDemo2026!
-
-Customer
-
-customer@snackoverflow.demo
-
-CustomerDemo2026!
-
-Driver
-
-driver@snackoverflow.demo
-
-DriverDemo2026!
-
-Open http://127.0.0.1:8000/management and sign in with the admin or owner account to demonstrate restaurant management.
-
 The demo roles have the following permissions:
 - Admin: Can manage all restaurants, manage deliveries, and assign drivers.
 - Owner: Can manage their own restaurants and create deliveries for their restaurants.

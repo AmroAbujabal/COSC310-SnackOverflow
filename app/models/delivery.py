@@ -53,3 +53,9 @@ class Delivery(BaseModel):
             )
 
         return self
+
+class DeliveryResponse(Delivery):
+    """Delivery details enriched with the order's checkout snapshots."""
+
+    restaurant_name: str | None = None
+    delivery_address: str | None = None

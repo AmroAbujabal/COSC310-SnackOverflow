@@ -5,6 +5,7 @@ from app.models.customer import Customer
 from app.models.delivery import (
     ACTIVE_DELIVERY_STATUSES,
     Delivery,
+    DeliveryResponse,
     DeliveryStatus,
 )
 from app.repositories.customer_repository import CustomerRepository
@@ -19,7 +20,7 @@ from app.services.exceptions import (
     NotFoundError,
     OrderNotFoundError,
 )
-from app.services.order_service import OrderService
+from app.services.order_service import OrderService, check_transition
 from app.services.restaurant_services import RestaurantService
 
 
@@ -53,6 +54,16 @@ class DeliveryService:
 
         return order
 
+    def _to_response(self, delivery: Delivery) -> DeliveryResponse:
+        """Add the restaurant and destination snapshots from the order."""
+        order = self._get_order(delivery.order_id)
+
+        return DeliveryResponse(
+            **delivery.model_dump(),
+            restaurant_name=order.restaurant_name,
+            delivery_address=order.delivery_address,
+        )
+
     def _ensure_driver_access(
         self,
         delivery: Delivery,
@@ -70,7 +81,7 @@ class DeliveryService:
         self,
         order_id: int,
         user: Customer,
-    ) -> Delivery:
+    ) -> DeliveryResponse:
         """Create a delivery for a ready order.
 
         Admins can create deliveries for any restaurant.
@@ -93,107 +104,125 @@ class DeliveryService:
                 "A delivery can only be created for a ready order"
             )
 
-        # Check every delivery, not just the first delivery for this order.
-        active_exists = any(
-            delivery.order_id == order_id
-            and delivery.status in ACTIVE_DELIVERY_STATUSES
-            for delivery in self._delivery_repo.list_all()
-        )
+        with order_lock:
+            with delivery_lock:
+                active_exists = any(
+                    delivery.order_id == order_id
+                    and delivery.status in ACTIVE_DELIVERY_STATUSES
+                    for delivery in self._delivery_repo.list_all()
+                )
 
-        if active_exists:
-            raise BusinessRuleError(
-                "An active delivery already exists for this order"
-            )
+                if active_exists:
+                    raise BusinessRuleError(
+                        "An active delivery already exists for this order"
+                    )
 
-        delivery = Delivery(
-            id=0,
-            order_id=order_id,
-            driver_id=None,
-            status="pending",
-        )
+                delivery = Delivery(
+                    id=0,
+                    order_id=order_id,
+                    driver_id=None,
+                    status="pending",
+                )
 
-        try:
-            return self._delivery_repo.create(delivery)
-        except ValueError as exc:
-            raise BusinessRuleError(str(exc)) from exc
+                try:
+                    created = self._delivery_repo.create(delivery)
+                except ValueError as exc:
+                    raise BusinessRuleError(str(exc)) from exc
+
+        return self._to_response(created)
 
     def assign_driver(
         self,
         delivery_id: int,
         driver_id: int,
         user: Customer,
-    ) -> Delivery:
+    ) -> DeliveryResponse:
         """Only admins can assign an active driver account."""
         if user.role != "admin":
             raise ForbiddenError("Only admins can assign drivers")
 
-        delivery = self.get_delivery(delivery_id)
+        # Use the same lock order as update_progress.
+        with order_lock:
+            with delivery_lock:
+                delivery = self.get_delivery(delivery_id)
 
-        if delivery.status != "pending":
-            raise BusinessRuleError(
-                "A driver can only be assigned to a pending delivery"
-            )
+                if delivery.status != "pending":
+                    raise BusinessRuleError(
+                        "A driver can only be assigned to a pending delivery"
+                    )
 
-        driver = self._customer_repo.get(driver_id)
+                driver = self._customer_repo.get(driver_id)
 
-        if driver is None or driver.role != "driver" or not driver.is_active:
-            raise BusinessRuleError(
-                "The selected account is not an active driver"
-            )
+                if (
+                    driver is None
+                    or driver.role != "driver"
+                    or not driver.is_active
+                ):
+                    raise BusinessRuleError(
+                        "The selected account is not an active driver"
+                    )
 
-        updated = delivery.model_copy(
-            update={
-                "driver_id": driver_id,
-                "status": "assigned",
-                "updated_at": datetime.now(timezone.utc),
-            }
-        )
+                updated = delivery.model_copy(
+                    update={
+                        "driver_id": driver_id,
+                        "status": "assigned",
+                        "updated_at": datetime.now(timezone.utc),
+                    }
+                )
 
-        try:
-            self._delivery_repo.save(updated)
-        except ValueError as exc:
-            raise BusinessRuleError(str(exc)) from exc
+                try:
+                    self._delivery_repo.save(updated)
+                except ValueError as exc:
+                    raise BusinessRuleError(str(exc)) from exc
 
-        return updated
+        return self._to_response(updated)
 
-    def list_deliveries(self, user: Customer) -> list[Delivery]:
-        """Admins see all deliveries; drivers see only their assignments."""
+    def list_deliveries(
+        self,
+        user: Customer,
+    ) -> list[DeliveryResponse]:
+        """Admins see all; drivers see their assignments; owners see their orders."""
         if user.role == "admin":
-            return self._delivery_repo.list_all()
+            deliveries = self._delivery_repo.list_all()
 
-        if user.role == "driver":
-            return self._delivery_repo.list_for_driver(user.id)
+        elif user.role == "driver":
+            deliveries = self._delivery_repo.list_for_driver(user.id)
 
-        if user.role == "owner":
+        elif user.role == "owner":
             owned_restaurant_ids = {
                 restaurant.id
                 for restaurant in self._restaurant_service.list_restaurants()
                 if restaurant.owner_id == user.id
             }
 
-            orders = self._order_repo.list_all()
             owned_order_ids = {
                 order.id
-                for order in orders
+                for order in self._order_repo.list_all()
                 if order.restaurant_id in owned_restaurant_ids
             }
 
-            return [
+            deliveries = [
                 delivery
                 for delivery in self._delivery_repo.list_all()
                 if delivery.order_id in owned_order_ids
             ]
 
-        raise ForbiddenError(
-            "You do not have permission to view deliveries"
-        )
+        else:
+            raise ForbiddenError(
+                "You do not have permission to view deliveries"
+            )
+
+        return [
+            self._to_response(delivery)
+            for delivery in deliveries
+        ]
 
     def update_progress(
         self,
         delivery_id: int,
         new_status: DeliveryStatus,
         user: Customer,
-    ) -> Delivery:
+    ) -> DeliveryResponse:
         """Advance delivery progress and synchronize its order status."""
         allowed_transitions: dict[str, set[str]] = {
             "pending": {"cancelled"},
@@ -204,7 +233,6 @@ class DeliveryService:
             "cancelled": set(),
         }
 
-        # Both locks protect the read/check/write sequence.
         with order_lock:
             with delivery_lock:
                 delivery = self.get_delivery(delivery_id)
@@ -216,20 +244,21 @@ class DeliveryService:
                         f"{delivery.status} to {new_status}"
                     )
 
+                # Drivers may progress their own deliveries, but cancellation
+                # is an administrative action.
+                if new_status == "cancelled" and user.role != "admin":
+                    raise ForbiddenError(
+                        "Only admins can cancel deliveries"
+                    )
+
                 order = self._get_order(delivery.order_id)
 
-                # Validate the corresponding order transition before saving.
+                # Check the order lifecycle before changing either record.
                 if new_status == "picked_up":
-                    self._order_service.change_status(
-                        order.id,
-                        "out_for_delivery",
-                    )
+                    check_transition(order.status, "out_for_delivery")
 
                 elif new_status == "delivered":
-                    self._order_service.change_status(
-                        order.id,
-                        "delivered",
-                    )
+                    check_transition(order.status, "delivered")
 
                 elif new_status == "cancelled" and order.status != "ready":
                     raise BusinessRuleError(
@@ -248,4 +277,18 @@ class DeliveryService:
                 except ValueError as exc:
                     raise BusinessRuleError(str(exc)) from exc
 
-                return updated
+                # The order transition was validated above while order_lock
+                # is held, so another order update cannot invalidate it here.
+                if new_status == "picked_up":
+                    self._order_service.change_status(
+                        order.id,
+                        "out_for_delivery",
+                    )
+
+                elif new_status == "delivered":
+                    self._order_service.change_status(
+                        order.id,
+                        "delivered",
+                    )
+
+        return self._to_response(updated)

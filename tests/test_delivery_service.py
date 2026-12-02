@@ -17,6 +17,7 @@ from app.services.exceptions import (
     BusinessRuleError,
     ForbiddenError,
     NotFoundError,
+    OrderNotFoundError,
 )
 from app.services.restaurant_services import RestaurantService
 
@@ -239,7 +240,7 @@ def test_owner_cannot_create_delivery_for_another_restaurant(
 
 
 def test_unknown_order_raises_not_found(delivery_context):
-    with pytest.raises(Exception):
+    with pytest.raises(OrderNotFoundError):
         delivery_context["service"].create_delivery(
             99,
             delivery_context["admin"],

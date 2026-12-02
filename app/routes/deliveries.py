@@ -1,8 +1,9 @@
+
 from fastapi import APIRouter, Depends, Path, status
 
 from app.dependencies.auth import require_role
 from app.models.customer import Customer
-from app.models.delivery import Delivery
+from app.models.delivery import DeliveryResponse
 from app.models.delivery_requests import (
     DeliveryAssignDriver,
     DeliveryCreate,
@@ -48,7 +49,7 @@ def get_delivery_service(
 
 @router.post(
     "/deliveries",
-    response_model=Delivery,
+    response_model=DeliveryResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create a delivery",
     description=(
@@ -72,7 +73,7 @@ def create_delivery(
 
 @router.post(
     "/deliveries/{delivery_id}/assign",
-    response_model=Delivery,
+    response_model=DeliveryResponse,
     summary="Assign a driver",
     description="Assigns an active driver to a pending delivery. Admins only.",
     responses={
@@ -93,11 +94,12 @@ def assign_driver(
 
 @router.get(
     "/deliveries",
-    response_model=list[Delivery],
+    response_model=list[DeliveryResponse],
     summary="List deliveries",
     description=(
         "Admins see all deliveries, owners see deliveries for their restaurants, "
-        "and drivers see only deliveries assigned to them."
+        "and drivers see only deliveries assigned to them. Responses include "
+        "the restaurant name and delivery address."
     ),
     responses={
         401: {"model": ErrorResponse},
@@ -113,12 +115,12 @@ def list_deliveries(
 
 @router.patch(
     "/deliveries/{delivery_id}/progress",
-    response_model=Delivery,
+    response_model=DeliveryResponse,
     summary="Update delivery progress",
     description=(
-        "Updates delivery progress. Admins and the driver assigned to the "
-        "delivery can perform this action. Completing a delivery also marks "
-        "the associated order as delivered."
+        "Admins and the assigned driver can update delivery progress. "
+        "Only admins can cancel a delivery. Completing a delivery also "
+        "marks the associated order as delivered."
     ),
     responses={
         401: {"model": ErrorResponse},
