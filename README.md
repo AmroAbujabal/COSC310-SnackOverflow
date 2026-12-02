@@ -119,22 +119,64 @@ The customer front end supports registration and sign-in, profile management, br
 
 ## Demo management accounts
 
-The committed JSON seed data includes two local/demo-only accounts so the management page can be demonstrated without manually editing the data files.
+The committed JSON seed data includes four local/demo-only accounts, covering all supported user roles, so the application can be demonstrated without manually creating accounts.
 
-Both accounts use Argon2 password hashes in `data/customers.json`. The plaintext passwords below are provided only for local coursework demonstrations. Do not reuse these credentials or use them in a deployed environment.
+All four accounts use Argon2 password hashes in data/customers.json. The plaintext passwords below are provided only for local coursework demonstrations. Do not reuse these credentials or use them in a deployed environment.
 
 | Role | Email (login username) | Demo password |
 | --- | --- | --- |
 | Admin | `admin@snackoverflow.demo` | `AdminDemo2026!` |
 | Owner | `owner@snackoverflow.demo` | `OwnerDemo2026!` |
+| Customer | `customer@snackoverflow.demo` | `CustomerDemo2026!` |
+| Driver | `driver@snackoverflow.demo` | `DriverDemo2026!` |
 
-Open http://127.0.0.1:8000/management and sign in with either account.
+Open http://127.0.0.1:8000/management and sign in with the admin or owner account to demonstrate restaurant management.
 
-- The admin can manage every seeded restaurant.
-- The owner account (ID `2`) owns all three seeded restaurants and can manage their details and menu items.
-- Newly registered accounts continue to receive the `customer` role and cannot perform owner/admin management actions.
+The committed JSON seed data includes four local/demo-only accounts, covering all supported user roles, so the application can be demonstrated without manually creating accounts.
 
-The demo accounts are stored in the repository's seed JSON files. If you use a separate data directory through `SNACKOVERFLOW_DATA_DIR`, copy the seed files into that directory to make these accounts available.
+All four accounts use Argon2 password hashes in data/customers.json. The plaintext passwords below are provided only for local coursework demonstrations. Do not reuse these credentials or use them in a deployed environment.
+
+Role
+
+Email (login username)
+
+Demo password
+
+Admin
+
+admin@snackoverflow.demo
+
+AdminDemo2026!
+
+Owner
+
+owner@snackoverflow.demo
+
+OwnerDemo2026!
+
+Customer
+
+customer@snackoverflow.demo
+
+CustomerDemo2026!
+
+Driver
+
+driver@snackoverflow.demo
+
+DriverDemo2026!
+
+Open http://127.0.0.1:8000/management and sign in with the admin or owner account to demonstrate restaurant management.
+
+The demo roles have the following permissions:
+- Admin: Can manage all restaurants, manage deliveries, and assign drivers.
+- Owner: Can manage their own restaurants and create deliveries for their restaurants.
+- Customer: Can sign in and use customer features but cannot perform owner/admin management actions.
+- Driver: Can view deliveries assigned to them and update their delivery progress.
+
+The owner account (ID 2) owns all three seeded restaurants. Newly registered accounts continue to receive the customer role by default.
+
+The demo accounts are stored in the repository's seed JSON files. If you use a separate data directory through SNACKOVERFLOW_DATA_DIR, copy the seed files into that directory to make these accounts available.
 
 ## Data
 
