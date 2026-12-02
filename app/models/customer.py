@@ -11,5 +11,5 @@ class Customer(BaseModel):
     email: str
     password_hash: str
     address: str
-    role: Literal["customer", "owner", "admin"] = "customer"
+    role: Literal["customer", "owner", "admin", "driver"] = "customer"
     is_active: bool = True

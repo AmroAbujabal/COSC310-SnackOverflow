@@ -13,6 +13,7 @@ from app.main import app
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
 
+
 DEMO_ACCOUNTS = {
     "admin@snackoverflow.demo": {
         "password": "AdminDemo2026!",
@@ -23,6 +24,16 @@ DEMO_ACCOUNTS = {
         "password": "OwnerDemo2026!",
         "role": "owner",
         "id": 2,
+    },
+    "customer@snackoverflow.demo": {
+        "password": "CustomerDemo2026!",
+        "role": "customer",
+        "id": 3,
+    },
+    "driver@snackoverflow.demo": {
+        "password": "DriverDemo2026!",
+        "role": "driver",
+        "id": 4,
     },
 }
 
@@ -67,7 +78,7 @@ def test_demo_accounts_have_valid_argon2_hashes_and_roles():
         for customer in customers
     }
 
-    # Both demo accounts must exist, but other customer accounts are allowed.
+    # All four demo accounts must exist, but other customer accounts are allowed.
     for email, expected in DEMO_ACCOUNTS.items():
         assert email in customers_by_email
 
@@ -99,8 +110,8 @@ def test_seeded_restaurants_belong_to_demo_owner():
 @pytest.mark.parametrize(
     ("email", "password"),
     [
-        ("admin@snackoverflow.demo", "AdminDemo2026!"),
-        ("owner@snackoverflow.demo", "OwnerDemo2026!"),
+        (email, account["password"])
+        for email, account in DEMO_ACCOUNTS.items()
     ],
 )
 def test_demo_accounts_can_sign_in(seeded_client, email, password):
@@ -160,6 +171,52 @@ def test_demo_accounts_can_access_restaurant_management(
     )
 
     assert update_response.status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("email", "password"),
+    [
+        ("customer@snackoverflow.demo", "CustomerDemo2026!"),
+        ("driver@snackoverflow.demo", "DriverDemo2026!"),
+    ],
+)
+def test_customer_and_driver_cannot_manage_restaurants(
+    seeded_client,
+    email,
+    password,
+):
+    login_response = seeded_client.post(
+        "/auth/login",
+        data={
+            "username": email,
+            "password": password,
+        },
+    )
+
+    assert login_response.status_code == 200
+
+    token = login_response.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    restaurants_response = seeded_client.get(
+        "/restaurants",
+        headers=headers,
+    )
+
+    assert restaurants_response.status_code == 200
+
+    restaurants = restaurants_response.json()
+    assert restaurants
+
+    restaurant_id = restaurants[0]["id"]
+
+    update_response = seeded_client.patch(
+        f"/restaurants/{restaurant_id}",
+        json={"name": "Unauthorized Update"},
+        headers=headers,
+    )
+
+    assert update_response.status_code == 403
 
 
 def test_new_customer_cannot_manage_restaurants(seeded_client):
