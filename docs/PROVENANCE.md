@@ -355,3 +355,14 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: I decided which fields to snapshot, to keep them optional so orders saved before M3 still load, and to test a removed restaurant because restaurants can't be deactivated yet. AI wrote the code and tests test-first. Reviews merged a duplicate test, gave the test customer its own address so a wrong-address bug can't pass, and added a README note that owners see the address.
 - Validation: Ran `python -m pytest -v` (301 passed; data/ unchanged). Made checkout store the restaurant id instead of its name, and the restaurant's address instead of the customer's; tests failed each time, then restored.
 - PR: #60
+
+---
+
+## Entry 28 - Delivery Management and Driver Authorization
+- Student(s): Kenneth Tandianto
+- Artifact: app/models/delivery.py, app/repositories/delivery_repository.py, app/services/delivery_service.py, app/routes/deliveries.py, app/models/customer.py, app/main.py, data/customers.json, data/deliveries.json, tests/test_delivery_models.py, tests/test_delivery_repository.py, tests/test_delivery_service.py, tests/test_delivery_routes.py, README.md
+- Label: AI-GENERATED
+- Purpose: Add driver accounts and delivery management, including creating deliveries for ready orders, assigning active drivers, tracking delivery progress, and synchronizing delivery completion with the order lifecycle.
+- Influence: Reviewed the delivery workflow and authorization requirements. AI assistance was used to implement and revise the delivery model, repository, service, routes, tests, and documentation. Review feedback led to adding delivery destination snapshots to API responses, locking driver assignment, validating order transitions before updating delivery progress, and restricting cancellation to admins.
+- Validation: Ran `python -m pytest -v`, and returned all 381 tests passed.
+- PR: #64
