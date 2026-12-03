@@ -368,14 +368,16 @@ Each team member adds their own entries in the same PR as the work they describe
 - Validation: Ran `python -m pytest -v`, and returned all 381 tests passed.
 - PR: #64
 
-## Entry 29 - Front End Changes
+---
+
+## Entry 29 - Frontend Styling and Stylesheet Tests
 - Student(s): Manveer Sandhu
-- Artifact: app/frontend/index.html, app/frontend/index.css, app/frontend/management.html
-- Label: AI-GENERATED
-- Purpose: Add driver accounts and delivery management, including creating deliveries for ready orders, assigning active drivers, tracking delivery progress, and synchronizing delivery completion with the order lifecycle.
-- Influence: Reviewed the delivery workflow and authorization requirements. AI assistance was used to implement and revise the delivery model, repository, service, routes, tests, and documentation. Review feedback led to adding delivery destination snapshots to API responses, locking driver assignment, validating order transitions before updating delivery progress, and restricting cancellation to admins.
-- Validation: Ran `python -m pytest -v`, and returned all 381 tests passed.
-- PR: #64
+- Artifact: app/frontend/index.html, app/frontend/index.css, app/frontend/management.html, tests/test_frontend.py
+- Label: AI-REVISED
+- AI tool: Copilot SDK in VS Code
+- Purpose: Remove the obsolete bear image, improve the frontend CSS, and verify that the customer and management pages load their stylesheet.
+- Validation: Ran the frontend tests to verify both pages serve the stylesheet successfully.
+- PR: #63
 ---
 
 ## Entry 30 — Revenue Report by Restaurant
