@@ -149,6 +149,11 @@ The demo accounts are stored in the repository's seed JSON files. If you use a s
 
 Representative restaurant data is stored in `data/restaurants.json`.
 
+The seed data also includes three delivered orders, one from each restaurant,
+placed by the demo customer and delivered by the demo driver, so the admin
+reports show data as soon as the app starts. They were created through the API,
+so they carry the same snapshots and delivery records as any new order.
+
 The data folder can be changed with the `SNACKOVERFLOW_DATA_DIR` environment variable. Tests point the app at a temporary folder so the committed data is never modified.
 
 The backend image copies the repository's `data/` directory. Refresh the
