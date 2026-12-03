@@ -382,6 +382,19 @@ Each team member adds their own entries in the same PR as the work they describe
 
 ---
 
+## Entry 31 — M3 End-to-End Order Lifecycle Test
+
+- Student(s): Amro
+- Artifact: tests/test_e2e_order_lifecycle.py
+- Label: AI-GENERATED
+- AI tool: Claude
+- Purpose: One standard end-to-end test of an order's whole life over HTTP, on a copy of the seed data: a new customer checks out, the demo owner accepts → prepares → readies it, creates a delivery, the demo admin assigns the demo driver, and the driver's progress moves the order to delivered; plus the cancel path. It also checks the refusals in between (skipped steps, late cancels, driver cancel) and that the delivered order is saved to disk.
+- Influence: I decided to start it once delivery was on main, to drive it only through the API with the seeded demo accounts (no hand-made tokens or records), and to keep it separate from the M2 integration test. AI wrote the test.
+- Validation: Ran `python -m pytest -q` (391 passed after rebasing on the reports PR; data/ unchanged). Broke the code three ways (delivery leaves the order out_for_delivery, cancel allowed while preparing, driver loses the delivery address); the test failed each time, then restored. The cancel case first passed by mistake, so the cancel check moved to the preparing step.
+- PR: #65
+
+---
+
 ## Entry 32 — README Known Limitations
 
 - Student(s): Amro
