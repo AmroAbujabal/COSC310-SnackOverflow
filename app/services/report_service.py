@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from app.models.order import ORDER_STATUSES
-from app.models.report import OrderStatusCount, RestaurantRevenue
+from app.models.report import MostOrderedItem, OrderStatusCount, RestaurantRevenue
 from app.repositories.order_repository import OrderRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 
@@ -57,4 +57,34 @@ class ReportService:
         return [
             OrderStatusCount(status=status, count=counts[status])
             for status in ORDER_STATUSES
+        ]
+
+    def most_ordered_items(self) -> list[MostOrderedItem]:
+        quantities: dict[int, int] = {}
+        names: dict[int, str] = {}
+
+        for order in self._orders.list_all():
+            if order.status == "cancelled":
+                continue
+            for line in order.lines:
+                quantities[line.item_id] = (
+                    quantities.get(line.item_id, 0) + line.quantity
+                )
+                names.setdefault(line.item_id, line.name)
+
+        return [
+            MostOrderedItem(
+                item_id=item_id,
+                item_name=names[item_id],
+                quantity_ordered=quantities[item_id],
+            )
+            for item_id in sorted(
+                quantities,
+                key=lambda item_id: (
+                    -quantities[item_id],
+                    names[item_id].casefold(),
+                    names[item_id],
+                    item_id,
+                ),
+            )
         ]

@@ -116,6 +116,7 @@ The restaurant browsing page is at http://127.0.0.1:8000/ and the management fro
 | GET | `/restaurants/{restaurant_id}/orders` | Every order placed at a restaurant, in any status; only its owner or an admin (`403` otherwise), `404` if the restaurant is unknown |
 | GET | `/reports/revenue-by-restaurant` | Delivered-order revenue grouped by restaurant; admin only; sorted by revenue descending, then restaurant name ascending; returns `[]` when there are no delivered orders; does not modify `orders.json` |
 | GET | `/reports/order-counts-by-status` | Counts orders for every status; admin only; statuses with no orders have count `0`, including when there are no orders |
+| GET | `/reports/most-ordered-items` | Quantities summed by menu item across non-cancelled orders; admin only; sorted by quantity descending, then item name ascending; returns `[]` when there are no non-cancelled orders |
 
 The customer front end supports registration and sign-in, profile management, browsing menus, adding and updating cart items, checkout, and viewing order history and details. The management front end can create and edit restaurants and menu items using these API endpoints.
 

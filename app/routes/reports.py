@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 from app.dependencies.auth import require_role
 from app.models.customer import Customer
 from app.models.error import ErrorResponse
-from app.models.report import OrderStatusCount, RestaurantRevenue
+from app.models.report import MostOrderedItem, OrderStatusCount, RestaurantRevenue
 from app.repositories.order_repository import OrderRepository, get_order_repository
 from app.repositories.restaurant_repository import (
     RestaurantRepository,
@@ -54,3 +54,23 @@ def order_counts_by_status(
     orders: OrderRepository = Depends(get_order_repository),
 ):
     return ReportService(orders).order_counts_by_status()
+
+
+@router.get(
+    "/reports/most-ordered-items",
+    response_model=list[MostOrderedItem],
+    summary="Get most-ordered menu items",
+    description=(
+        "Admin only. Quantities are summed across non-cancelled orders; results are "
+        "ordered by quantity descending, then item name ascending."
+    ),
+    responses={
+        401: {"model": ErrorResponse},
+        403: {"model": ErrorResponse},
+    },
+)
+def most_ordered_items(
+    _: Customer = Depends(require_role("admin")),
+    orders: OrderRepository = Depends(get_order_repository),
+):
+    return ReportService(orders).most_ordered_items()
