@@ -295,14 +295,15 @@ Each team member adds their own entries in the same PR as the work they describe
 
 ## Entry 24 — Customer Frontend Integration
 
-- Student(s): Project contributor (not identified in this session)
+- Student(s): manveer
 - Artifact: app/frontend/index.html, app/frontend/app.js, README.md
 - Label: AI-ASSISTED
 - AI tool: Copilot SDK in VS Code
 - Purpose: Integrate customer registration, authentication, profile, cart, checkout, and order endpoints into the browsing frontend.
 - Influence: The AI assistant implemented the frontend against the existing FastAPI contracts and documented the integration. Human review status was not provided.
 - Validation: Ran `python -m pytest -q` (224 passed). Verified in a browser using isolated seed data: account registration/sign-in/profile update/sign-out, menu browsing, add/update cart quantity, checkout, and order history/detail.
-- PR: Pending.
+- PR: #52.
+
 
 
 ---
@@ -367,6 +368,16 @@ Each team member adds their own entries in the same PR as the work they describe
 - Validation: Ran `python -m pytest -v`, and returned all 381 tests passed.
 - PR: #64
 
+---
+
+## Entry 29 - Frontend Styling and Stylesheet Tests
+- Student(s): Manveer Sandhu
+- Artifact: app/frontend/index.html, app/frontend/index.css, app/frontend/management.html, tests/test_frontend.py
+- Label: AI-REVISED
+- AI tool: Copilot SDK in VS Code
+- Purpose: Remove the obsolete bear image, improve the frontend CSS, and verify that the customer and management pages load their stylesheet.
+- Validation: Ran the frontend tests to verify both pages serve the stylesheet successfully.
+- PR: #63
 ---
 
 ## Entry 30 — Revenue Report by Restaurant
