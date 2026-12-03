@@ -378,4 +378,4 @@ Each team member adds their own entries in the same PR as the work they describe
 - Purpose: Add admin-only restaurant revenue and order-count-by-status reports.
 - Influence: Used AI-generated models, service, routes, tests, and documentation. Revenue includes delivered orders only and breaks equal-revenue ties by restaurant name; status counts include zero-count statuses. Reports do not modify source order data.
 - Validation: Ran `python -m pytest -q` (389 passed).
-- PR: Pending
+- PR: 66
