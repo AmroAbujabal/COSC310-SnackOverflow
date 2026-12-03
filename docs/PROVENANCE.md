@@ -366,3 +366,16 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: Reviewed the delivery workflow and authorization requirements. AI assistance was used to implement and revise the delivery model, repository, service, routes, tests, and documentation. Review feedback led to adding delivery destination snapshots to API responses, locking driver assignment, validating order transitions before updating delivery progress, and restricting cancellation to admins.
 - Validation: Ran `python -m pytest -v`, and returned all 381 tests passed.
 - PR: #64
+
+---
+
+## Entry 30 — Revenue Report by Restaurant
+
+- Student(s): Manveer Sandhu
+- Artifact: app/models/report.py, app/routes/reports.py, app/services/report_service.py, app/main.py, README.md, tests/test_report_routes.py, tests/test_report_service.py
+- Label: AI-GENERATED
+- AI tool: Copilot SDK in VS Code
+- Purpose: Add admin-only restaurant revenue and order-count-by-status reports.
+- Influence: Used AI-generated models, service, routes, tests, and documentation. Revenue includes delivered orders only and breaks equal-revenue ties by restaurant name; status counts include zero-count statuses. Reports do not modify source order data.
+- Validation: Ran `python -m pytest -q` (389 passed).
+- PR: 66
