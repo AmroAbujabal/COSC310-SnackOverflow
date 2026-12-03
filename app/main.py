@@ -18,6 +18,7 @@ from app.routes.menus import router as menu_router
 from app.routes.cart import router as cart_router
 from app.routes.orders import router as order_router
 from app.routes.deliveries import router as delivery_router
+from app.routes.reports import router as report_router
 
 app = FastAPI(title="SnackOverflow API")
 logger = logging.getLogger(__name__)
@@ -54,6 +55,7 @@ app.include_router(menu_router)
 app.include_router(cart_router)
 app.include_router(order_router)
 app.include_router(delivery_router)
+app.include_router(report_router)
 
 frontend_dir = Path(__file__).resolve().parent / "frontend"
 
