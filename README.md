@@ -34,6 +34,48 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
+## Running with Docker
+
+Install Docker with the Compose plugin and start Docker. Run the following
+commands from the repository root.
+
+To build and launch from source:
+
+```bash
+docker compose -f docs/milestone3/docker-compose.yml up --build -d --wait
+```
+
+To launch the submitted release, put both image archives and the submitted
+`docker-compose.yml` in one folder, then run these commands from that folder:
+
+```bash
+docker image load -i frontend-m3.tar
+docker image load -i backend-m3.tar
+docker compose up -d --no-build --pull never --wait
+```
+
+Open http://localhost:8080/ for the customer app, http://localhost:8080/management
+for management, and http://localhost:8080/docs for the API. If port 8080 is
+occupied, set `SNACKOVERFLOW_PORT` before starting Compose and use that port.
+
+The fallback JWT secret is for local demos only. Set
+`SNACKOVERFLOW_JWT_SECRET` to a strong, private value before starting Docker
+Compose for any deployment.
+
+Use the demo credentials below for management and register a customer from the
+home page. Add an item to the customer's cart, check out, and verify the order
+appears in order history. To demonstrate repricing, add an item, change its
+price as a manager, then reopen the cart before checking out. To demonstrate
+availability validation, mark a cart item unavailable as a manager and try
+checking out. Checkout should reject it and keep the cart.
+
+The backend initializes a fresh Docker volume from the JSON packaged in its
+image. JSON changes survive container replacement. To stop and keep the data,
+run `docker compose down`. To delete the demo data and start from the packaged
+JSON again, run `docker compose down --volumes`. For a source launch, include
+`-f docs/milestone3/docker-compose.yml` after `docker compose` in either command.
+
+
 ## Running the app
 
 ```bash
@@ -69,33 +111,66 @@ The restaurant browsing page is at http://127.0.0.1:8000/ and the management fro
 | GET | `/orders` | The logged-in customer's orders; `401` without a token |
 | GET | `/orders/{order_id}` | One order; only its customer or an admin (`403` otherwise), `404` if unknown |
 | POST | `/checkout` | Turn your cart into an order at current prices, then empty the cart; `409` if the cart is empty or an item is unavailable (nothing saved) |
+| PATCH | `/orders/{order_id}/status` | Owner of the order's restaurant or admin moves it on: body `{"status": "accepted" \| "preparing" \| "ready" \| "cancelled"}`; `409` if the lifecycle doesn't allow the move, `422` for any other status (out_for_delivery/delivered come from delivery) |
+| POST | `/orders/{order_id}/cancel` | The customer who placed it, or an admin, cancels it while it is `placed` or `accepted`; `409` once preparation has started |
+| GET | `/restaurants/{restaurant_id}/orders` | Every order placed at a restaurant, in any status; only its owner or an admin (`403` otherwise), `404` if the restaurant is unknown |
 
 The customer front end supports registration and sign-in, profile management, browsing menus, adding and updating cart items, checkout, and viewing order history and details. The management front end can create and edit restaurants and menu items using these API endpoints.
 
 ## Demo management accounts
 
-The committed JSON seed data includes two local/demo-only accounts so the management page can be demonstrated without manually editing the data files.
+The committed JSON seed data includes four local/demo-only accounts, covering all supported user roles, so the application can be demonstrated without manually creating accounts.
 
-Both accounts use Argon2 password hashes in `data/customers.json`. The plaintext passwords below are provided only for local coursework demonstrations. Do not reuse these credentials or use them in a deployed environment.
+All four accounts use Argon2 password hashes in data/customers.json. The plaintext passwords below are provided only for local coursework demonstrations. Do not reuse these credentials or use them in a deployed environment.
 
 | Role | Email (login username) | Demo password |
 | --- | --- | --- |
 | Admin | `admin@snackoverflow.demo` | `AdminDemo2026!` |
 | Owner | `owner@snackoverflow.demo` | `OwnerDemo2026!` |
+| Customer | `customer@snackoverflow.demo` | `CustomerDemo2026!` |
+| Driver | `driver@snackoverflow.demo` | `DriverDemo2026!` |
 
-Open http://127.0.0.1:8000/management and sign in with either account.
+Open http://127.0.0.1:8000/management and sign in with the admin or owner account to demonstrate restaurant management.
 
-- The admin can manage every seeded restaurant.
-- The owner account (ID `2`) owns all three seeded restaurants and can manage their details and menu items.
-- Newly registered accounts continue to receive the `customer` role and cannot perform owner/admin management actions.
+The demo roles have the following permissions:
+- Admin: Can manage all restaurants, manage deliveries, and assign drivers.
+- Owner: Can manage their own restaurants and create deliveries for their restaurants.
+- Customer: Can sign in and use customer features but cannot perform owner/admin management actions.
+- Driver: Can view deliveries assigned to them and update their delivery progress.
 
-The demo accounts are stored in the repository's seed JSON files. If you use a separate data directory through `SNACKOVERFLOW_DATA_DIR`, copy the seed files into that directory to make these accounts available.
+The owner account (ID 2) owns all three seeded restaurants. Newly registered accounts continue to receive the customer role by default.
+
+The demo accounts are stored in the repository's seed JSON files. If you use a separate data directory through SNACKOVERFLOW_DATA_DIR, copy the seed files into that directory to make these accounts available.
 
 ## Data
 
 Representative restaurant data is stored in `data/restaurants.json`.
 
 The data folder can be changed with the `SNACKOVERFLOW_DATA_DIR` environment variable. Tests point the app at a temporary folder so the committed data is never modified.
+
+The backend image copies the repository's `data/` directory. Refresh the
+reference copies in `docs/milestone3/data/` when the release seed data changes.
+
+Shared JSON repositories write a temporary file beside the destination and
+replace the destination only after the write completes. This protects a single
+file from a partial write. Checkout saves the order before clearing the cart
+and attempts to remove the order if cart clearing fails. These are separate
+writes, so a process crash or a failed rollback can still leave both records.
+
+### What an order keeps
+
+An order records the transaction as it happened at checkout. Later menu, restaurant or profile changes don't rewrite it.
+
+| Order field | Kind | Notes |
+| --- | --- | --- |
+| `lines[].name`, `lines[].unit_price`, `lines[].quantity`, `lines[].line_total`, `total` | Snapshot | Copied at checkout from the menu's current price |
+| `restaurant_name` | Snapshot | The restaurant's name at checkout |
+| `delivery_address` | Snapshot | The customer's address at checkout; the restaurant's owner sees it too, so the order can be delivered |
+| `created_at` | Snapshot | When the order was placed |
+| `status` | Current | Moves through the order lifecycle |
+| `customer_id`, `restaurant_id`, `lines[].item_id` | Reference | Point at current records, used for access checks and reports; the order stays readable even if those records change or disappear |
+
+Orders saved before `restaurant_name` and `delivery_address` existed load with those fields empty (`null`).
 
 ## Running tests
 

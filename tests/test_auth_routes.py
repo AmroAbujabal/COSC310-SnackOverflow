@@ -376,3 +376,21 @@ def test_admin_can_deactivate_another_customer(client, data_dir):
 
     customer = next(item for item in saved if item["id"] == 2)
     assert customer["is_active"] is False
+
+
+def test_driver_role_is_accepted_by_customer_model():
+    from app.models.customer import Customer
+    from app.core.security import hash_password
+
+    driver = Customer(
+        id=3,
+        name="Demo Driver",
+        email="driver@example.com",
+        password_hash=hash_password("DriverPassword123!"),
+        address="123 Driver Street",
+        role="driver",
+        is_active=True,
+    )
+
+    assert driver.role == "driver"
+    assert driver.is_active is True

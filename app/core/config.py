@@ -43,6 +43,10 @@ class Settings:
     def orders_file(self) -> Path:
         return self.data_dir / "orders.json"
 
+    @property
+    def deliveries_file(self) -> Path:
+        return self.data_dir / "deliveries.json"
+
 
 def get_settings() -> Settings:
     data_dir = os.getenv("SNACKOVERFLOW_DATA_DIR")

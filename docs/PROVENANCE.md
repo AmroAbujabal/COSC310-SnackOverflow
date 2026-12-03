@@ -303,3 +303,76 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: The AI assistant implemented the frontend against the existing FastAPI contracts and documented the integration. Human review status was not provided.
 - Validation: Ran `python -m pytest -q` (224 passed). Verified in a browser using isolated seed data: account registration/sign-in/profile update/sign-out, menu browsing, add/update cart quantity, checkout, and order history/detail.
 - PR: #52.
+
+
+
+---
+
+## M3 Docker setup and JSON write reliability
+
+- Student(s): Al-Munther
+- Artifact: Docker and demo files in docs/milestone3, .dockerignore, README.md, app/repositories/json_repository.py, tests/test_checkout_routes.py
+- Label: AI-GENERATED
+- AI tool: OpenAI coding assistant
+- Purpose: Package the two services for Docker and protect existing JSON data if a replacement fails.
+- Influence: I approved routing through nginx, using a named Docker volume, and limiting the persistence change to JsonRepository. The assistant implemented those choices and extended checkout regression coverage.
+- Validation: I ran the tests python suite passed 228 tests. Both Docker images built and the checkout smoke check passed through nginx on current main plus these branch changes.
+- PR: #61
+---
+
+## Entry 25 — Order State Machine
+
+- Student(s): Amro
+- Artifact: app/models/order.py, app/repositories/order_repository.py, app/services/order_service.py, app/services/exceptions.py, docs/requirements.md, tests/test_order_models.py, tests/test_order_repository.py, tests/test_order_transitions.py
+- Label: AI-GENERATED
+- AI tool: Claude
+- Purpose: Full order status set and one central transition table (ALLOWED_TRANSITIONS, check_transition, OrderService.change_status) that every status change goes through, so delivery and reports can build on it.
+- Influence: I chose the statuses, the allowed moves (one step forward; cancel only while placed or accepted) and that delivery owns out_for_delivery/delivered. AI wrote the code and tests test-first. Reviews led to one name for the lock and a typed table; a review also found two existing checkout risks (undo deleting an accepted order, reused ids), left for the reliability work.
+- Validation: Ran `python -m pytest -v` (259 passed; data/ unchanged). Allowed preparing → cancelled on purpose and confirmed the tests fail, then restored it.
+- PR: #56
+
+---
+
+## Entry 26 — Order Lifecycle Endpoints
+
+- Student(s): Amro
+- Artifact: app/models/order_requests.py, app/routes/orders.py, app/services/order_service.py, app/services/exceptions.py, app/repositories/order_repository.py, README.md, docs/requirements.md, tests/test_order_service.py, tests/test_order_routes.py, tests/test_order_repository.py
+- Label: AI-GENERATED
+- AI tool: Claude
+- Purpose: PATCH /orders/{id}/status for the restaurant's owner or an admin, POST /orders/{id}/cancel for the customer or an admin, and GET /restaurants/{id}/orders so staff can find the orders they manage. Status changes go through OrderService.change_status.
+- Influence: I decided that the PATCH only accepts accepted/preparing/ready/cancelled so out_for_delivery and delivered stay with the delivery flow (driver assigned first), that cancel is only for the customer or an admin, and to add the restaurant order list after a review showed owners could not find their orders. AI wrote the code and tests test-first and reused ensure_owner_access and get_order for the access checks. Reviews trimmed duplicate tests and made the 403 message neutral; a security review found nothing.
+- Validation: Ran `python -m pytest -v` (299 passed; data/ unchanged). Removed each access check on purpose (ownership on PATCH, own-order on cancel, ownership on the list) and confirmed tests fail each time, then restored.
+- PR: #58
+
+---
+
+## Entry 27 — Order Snapshots (Historical Integrity)
+
+- Student(s): Amro
+- Artifact: app/models/order.py, app/services/checkout_service.py, app/routes/orders.py, README.md, docs/requirements.md, tests/test_checkout_routes.py, tests/test_checkout_service.py
+- Label: AI-GENERATED
+- AI tool: Claude
+- Purpose: Store the restaurant name and the customer's delivery address on each order at checkout, so later renames, address changes or menu changes don't rewrite past orders, and document which order fields are snapshots and which reference current data.
+- Influence: I decided which fields to snapshot, to keep them optional so orders saved before M3 still load, and to test a removed restaurant because restaurants can't be deactivated yet. AI wrote the code and tests test-first. Reviews merged a duplicate test, gave the test customer its own address so a wrong-address bug can't pass, and added a README note that owners see the address.
+- Validation: Ran `python -m pytest -v` (301 passed; data/ unchanged). Made checkout store the restaurant id instead of its name, and the restaurant's address instead of the customer's; tests failed each time, then restored.
+- PR: #60
+
+---
+
+## Entry 28 - Delivery Management and Driver Authorization
+- Student(s): Kenneth Tandianto
+- Artifact: app/models/delivery.py, app/repositories/delivery_repository.py, app/services/delivery_service.py, app/routes/deliveries.py, app/models/customer.py, app/main.py, data/customers.json, data/deliveries.json, tests/test_delivery_models.py, tests/test_delivery_repository.py, tests/test_delivery_service.py, tests/test_delivery_routes.py, README.md
+- Label: AI-GENERATED
+- Purpose: Add driver accounts and delivery management, including creating deliveries for ready orders, assigning active drivers, tracking delivery progress, and synchronizing delivery completion with the order lifecycle.
+- Influence: Reviewed the delivery workflow and authorization requirements. AI assistance was used to implement and revise the delivery model, repository, service, routes, tests, and documentation. Review feedback led to adding delivery destination snapshots to API responses, locking driver assignment, validating order transitions before updating delivery progress, and restricting cancellation to admins.
+- Validation: Ran `python -m pytest -v`, and returned all 381 tests passed.
+- PR: #64
+
+## Entry 29 - Front End Changes
+- Student(s): Manveer Sandhu
+- Artifact: app/frontend/index.html, app/frontend/index.css, app/frontend/management.html
+- Label: AI-GENERATED
+- Purpose: Add driver accounts and delivery management, including creating deliveries for ready orders, assigning active drivers, tracking delivery progress, and synchronizing delivery completion with the order lifecycle.
+- Influence: Reviewed the delivery workflow and authorization requirements. AI assistance was used to implement and revise the delivery model, repository, service, routes, tests, and documentation. Review feedback led to adding delivery destination snapshots to API responses, locking driver assignment, validating order transitions before updating delivery progress, and restricting cancellation to admins.
+- Validation: Ran `python -m pytest -v`, and returned all 381 tests passed.
+- PR: #64
