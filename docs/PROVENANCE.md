@@ -379,3 +379,16 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: Used AI-generated models, service, routes, tests, and documentation. Revenue includes delivered orders only and breaks equal-revenue ties by restaurant name; status counts include zero-count statuses. Reports do not modify source order data.
 - Validation: Ran `python -m pytest -q` (389 passed).
 - PR: 66
+
+---
+
+## Entry 32 — README Known Limitations
+
+- Student(s): Amro
+- Artifact: README.md
+- Label: AI-ASSISTED
+- AI tool: Claude
+- Purpose: Document the known limitations of using JSON storage without transactions, as Milestone 3 asks ("document known limitations or compensating strategies").
+- Influence: I chose which limitations to list from the M2/M3 code reviews (global cart lock, checkout undo, id reuse). AI checked each claim against the code, found the delivery/order two-save case, and drafted the table.
+- Validation: Checked every row against the code on main (`checkout_service.py`, `order_repository.py`, `delivery_service.py`, `dependencies/auth.py`, the backend Dockerfile) and the tests it cites; `python -m pytest -q` still passes.
+- PR: Pending.
