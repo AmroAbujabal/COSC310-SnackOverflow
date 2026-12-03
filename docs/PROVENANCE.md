@@ -403,3 +403,16 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: I decided to start it once delivery was on main, to drive it only through the API with the seeded demo accounts (no hand-made tokens or records), and to keep it separate from the M2 integration test. AI wrote the test.
 - Validation: Ran `python -m pytest -q` (391 passed after rebasing on the reports PR; data/ unchanged). Broke the code three ways (delivery leaves the order out_for_delivery, cancel allowed while preparing, driver loses the delivery address); the test failed each time, then restored. The cancel case first passed by mistake, so the cancel check moved to the preparing step.
 - PR: #65
+
+---
+
+## Entry 33 — M3 Seed Orders and Release Reference Data
+
+- Student(s): Amro
+- Artifact: data/orders.json, data/deliveries.json, docs/milestone3/data/, README.md
+- Label: AI-ASSISTED
+- AI tool: Claude
+- Purpose: The seed data had no orders, so all three admin reports were empty when the release images are loaded. Add three delivered orders (one per restaurant) and refresh the release reference copy in docs/milestone3/data/.
+- Influence: I decided to seed completed orders and chose them (one per restaurant, demo customer and demo driver). AI wrote the script that created them through the API on a copy of data/, so they carry real snapshots and delivery records instead of hand-written JSON.
+- Validation: Checked the report totals against menu prices (45.97, 40.96, 32.97; Salmon Roll x3 top item; 3 delivered). Ran `python -m pytest -q` (395 passed; data/ unchanged by tests). docs/milestone3/data/ matches data/ exactly.
+- PR: #69
