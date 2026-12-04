@@ -454,3 +454,4 @@ Each team member adds their own entries in the same PR as the work they describe
 - Purpose: Format the sprint documents using `scrum/SPRINT-Planning-Template.md`.
 - Influence: I selected the template and asked AI to reorganize the existing sprint assignments, goals and notes into its sections. The sprint date and planning meeting date fields were left blank.
 - Validation: Checked that the documents follow the template's section structure and that date fields are blank. No tests were run because this was a documentation-only change.
+- PR: #73
