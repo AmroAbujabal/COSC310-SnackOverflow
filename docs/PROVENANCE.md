@@ -415,4 +415,4 @@ Each team member adds their own entries in the same PR as the work they describe
 - Purpose: Integrate revenue, order-count, and most-ordered-item reports into the management frontend for admins.
 - Influence: Used AI-generated frontend integration and tests. The UI uses the existing admin-only report endpoints and displays loading, empty, and error states.
 - Validation: Ran `python -m pytest tests/test_frontend.py tests/test_report_routes.py` (8 passed).
-- PR: Pending
+- PR: 70
