@@ -454,4 +454,4 @@ Each team member adds their own entries in the same PR as the work they describe
 - Purpose: Record the engineering decision behind the read-only admin report routes and `ReportService`.
 - Influence: I identified the report implementation as the decision to document and selected the existing code and tests as evidence. AI inspected the route, service, models, README, test suite, and repository history, then wrote the receipt to match the project's existing decision-receipt format.
 - Validation: Confirmed that the receipt accurately references the report endpoints and implementation. Ran `python -m pytest tests/test_report_routes.py tests/test_report_service.py -q`; 12 report tests passed.
-- PR: pending
+- PR: 71
