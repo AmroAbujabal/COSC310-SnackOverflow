@@ -7,10 +7,10 @@
 
 ### Team Members
 
-- [ ] Amro
-- [ ] Al-Munther
-- [ ] Kenneth
-- [ ] Manveer
+- [x] Amro
+- [x] Al-Munther
+- [x] Kenneth
+- [x] Manveer
 
 ---
 
@@ -30,8 +30,8 @@ Select the user stories that the team commits to working on during this sprint.
 
 | User Story | Description | Priority | Primary Owner | Dependencies |
 |---|---|---|---|---|
-| Final M3 PR integration | Merge PR #67 and the remaining README, release-data and scrum updates; do not push other changes to main after the final merges. | High | Team | Final PR reviews and approvals |
-| Release archives and verification | Tag `m3-release`, build `frontend-m3.tar` and `backend-m3.tar`, verify they load without rebuilding, and share download links and commit SHA. | High | Team (release owner to confirm) | Final merges; Docker images and README |
+| Final M3 PR integration | PR #67 is merged; complete the remaining README, release-data and scrum updates, then do not push other changes to main after the final merges. | High | Team | Final PR reviews and approvals |
+| Release archives and verification | Tag `m3-release`, build `frontend-m3.tar` and `backend-m3.tar`, verify they load without rebuilding, and share download links and commit SHA. | High | Amro | Final merges; Docker images and README |
 | Contribution and project records | Agree contribution percentages for the Canvas PDF and move M3 project-board cards to Done. | High | Team | Meeting discussion; work records |
 | Scrum and presentation updates | Post the scrum documents to GitHub and finish presentation slides. | Medium | Manveer / Team | Final project details |
 
@@ -45,7 +45,7 @@ Break larger user stories into smaller tasks that can be implemented, reviewed, 
 
 ### User Story — Final M3 PR integration
 
-- [ ] Merge PR #67.
+- [x] Merge PR #67.
 - [ ] Complete Kenneth's README `/deliveries` rows.
 - [ ] Complete Al-Munther's `docs/milestone3/data` sync.
 - [ ] Complete Manveer's `scrum3` update.

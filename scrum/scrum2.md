@@ -7,10 +7,10 @@
 
 ### Team Members
 
-- [ ] Amro
-- [ ] Al-Munther
-- [ ] Kenneth
-- [ ] Manveer
+- [x] Amro
+- [x] Al-Munther
+- [x] Kenneth
+- [x] Manveer
 
 ---
 

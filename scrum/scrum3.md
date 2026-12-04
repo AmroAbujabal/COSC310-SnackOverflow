@@ -7,10 +7,10 @@
 
 ### Team Members
 
-- [ ] Amro
-- [ ] Al-Munther
-- [ ] Kenneth
-- [ ] Manveer
+- [x] Amro
+- [x] Al-Munther
+- [x] Kenneth
+- [x] Manveer
 
 ---
 
@@ -31,7 +31,7 @@ Select the user stories that the team commits to working on during this sprint.
 | User Story | Description | Priority | Primary Owner | Dependencies |
 |---|---|---|---|---|
 | Order lifecycle and checkout reliability | Order state transitions, cancellation, snapshots, persistence-failure coverage and end-to-end lifecycle test. | High | Amro | Agree/merge order status values; delivery integration |
-| Delivery management and auth | Driver role, delivery creation/assignment/progress, synchronized order status, role checks and demo accounts. | High | Kenneth | Amr's order transition function |
+| Delivery management and auth | Driver role, delivery creation/assignment/progress, synchronized order status, role checks and demo accounts. | High | Kenneth | Amro's order status validation and update methods |
 | Docker release and persistence refactor | Backend/frontend Dockerfiles, compose setup, safe JSON writes, scenario tests, deployment README and release assets. | High | Al-Munther | Current main; later features/config must be included on rebuild |
 | Reports backend and frontend | Read-only reports for revenue, item quantities and order counts; admin access and management/customer workflow UI. | High | Manveer | Orders with status; report APIs |
 | M3 release and end-to-end verification | Full demo on clean machine, release tag, image archives, Canvas PDF and commit SHA. | High | Team | Feature PRs merged; README and Docker setup complete |
@@ -46,7 +46,7 @@ Break larger user stories into smaller tasks that can be implemented, reviewed, 
 
 ### User Story — Order lifecycle and checkout reliability
 
-- [ ] Add the order state machine and one `transition()` function that rejects invalid moves. Verify the state list against the official spec.
+- [ ] Use `check_transition()` to reject invalid order-status moves and `OrderService.change_status()` to update order state. Verify the state list against the official spec.
 - [ ] Add `PATCH /orders/{id}/status` for owner/admin and `POST /orders/{id}/cancel`; customers can cancel only while placed or accepted.
 - [ ] Save restaurant name and delivery address on each order.
 - [ ] Test that changing a menu price or customer address does not change old orders.
@@ -60,7 +60,7 @@ Break larger user stories into smaller tasks that can be implemented, reviewed, 
 - [ ] Create a delivery only for a ready order, with at most one active delivery per order.
 - [ ] Assign a driver and require one before the order can move to `out_for_delivery`.
 - [ ] Update delivery progress and mark the order delivered when the delivery completes.
-- [ ] Change order and delivery state through Amr's `transition()` so they stay consistent.
+- [ ] Validate order-status moves with `check_transition()` and update order state through `OrderService.change_status()` so order and delivery state stay consistent.
 - [ ] Check that every endpoint has the right role check (customer, owner, admin, driver).
 - [ ] Add seeded demo accounts for every role and document credentials in the README.
 
@@ -93,7 +93,7 @@ Break larger user stories into smaller tasks that can be implemented, reviewed, 
 - [ ] By Dec 3, have someone other than Al-Munther load the `.tar` files on a clean machine and run the full demo using only the README.
 - [ ] By Dec 4, tag `m3-release`, record the commit SHA, and submit.
 - [ ] Prepare an 8-minute presentation (about 2 minutes each, no live demo):
-  - Amr: the state machine and why order snapshots matter for historical integrity.
+  - Amro: order-status validation with `check_transition()`, updates with `OrderService.change_status()`, and why order snapshots matter for historical integrity.
   - Kenneth: keeping delivery and order state consistent, and how roles are enforced.
   - Al-Munther: Docker setup and why safe writes matter with JSON files instead of a database.
   - Manveer: reports, tie-handling and delivered-only revenue choices.
@@ -106,9 +106,9 @@ Identify work that depends on another team member, subsystem, or component.
 
 | Dependency | Related User Stories | Who is Responsible? | Planned Resolution |
 |---|---|---|---|
-| Order status values and `transition()` | Delivery; order lifecycle; reports; frontend | Amr | Merge status values first; delivery uses the shared transition function |
+| Order status values and validation | Delivery; order lifecycle; reports; frontend | Amro | Merge status values first; delivery validates with `check_transition()` and updates order status through `OrderService.change_status()` |
 | Driver role and demo accounts | Delivery and clean-machine demo | Kenneth | Include credentials in README and seed accounts |
-| Orders with statuses | Reports | Amr / Manveer | Manveer can use hand-made order fixtures without waiting for lifecycle integration |
+| Orders with statuses | Reports | Amro / Manveer | Manveer can use hand-made order fixtures without waiting for lifecycle integration |
 | Docker build context and release data | Docker release and clean-machine demo | Al-Munther | Keep images and `docs/milestone3/` data current as features merge |
 | Full API flow and README | End-to-end test and clean-machine demo | Team | Run lifecycle integration; independent teammate follows README with built archives |
 
@@ -124,9 +124,9 @@ Identify anything that could prevent the team from achieving the sprint goal.
 
 | Risk / Blocker | Impact | Planned Action | Owner |
 |---|---|---|---|
-| Order and delivery statuses become inconsistent | Incorrect lifecycle or delivery completion | Route both through the shared `transition()` function and test the complete lifecycle | Amr / Kenneth |
+| Order and delivery statuses become inconsistent | Incorrect lifecycle or delivery completion | Validate order-status moves with `check_transition()`, update orders through `OrderService.change_status()`, and test the complete lifecycle | Amro / Kenneth |
 | Docker work is postponed or images omit later features/data | Release archives fail the demo | Get Docker running on main early and rebuild as features/config change | Al-Munther |
-| Persistence failure clears a cart or leaves a partial order | Lost or inconsistent checkout data | Add a save-failure test and verify compensation behavior | Amr |
+| Persistence failure clears a cart or leaves a partial order | Lost or inconsistent checkout data | Add a save-failure test and verify compensation behavior | Amro |
 | Clean-machine demo depends on builder knowledge | Release is not reproducible from the README | Assign the test to someone who did not build images or write setup | Team |
 | Feature merges happen after freeze | Release state becomes unstable | Freeze after final PRs merge; don't push further changes to main | Team |
 
@@ -167,6 +167,6 @@ Before ending the meeting, each team member should confirm their understanding o
 
 - Everyone uses their own feature branch, opens a GitHub Issue, gets a teammate to review their PR, adds their own `PROVENANCE` entries, and adds regression tests for bugs fixed.
 - Follow-up: Al-Munther's Docker, README, safe writes, persistence-failure/scenario tests and cleanup are due by Dec 1; complete work against current main.
-- Follow-up: Amr's order state machine is due Nov 29; complete cancellation/status endpoint, order snapshots and the full-flow test.
+- Follow-up: Amro's order state machine is due Nov 29; complete cancellation/status endpoint, order snapshots and the full-flow test.
 - Kenneth continues delivery, driver role, auth sweep and demo accounts; also performs the Dec 3 clean-machine test.
 - Release work for Dec 3–4: tag `m3-release`, build `frontend-m3.tar` and `backend-m3.tar` from the tag, and prepare the Canvas PDF with SHA, links and contribution percentages.
