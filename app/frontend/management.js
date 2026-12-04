@@ -24,6 +24,22 @@ const menuItemName = document.querySelector("#menu-item-name");
 const menuItemPrice = document.querySelector("#menu-item-price");
 const menuItemAvailable = document.querySelector("#menu-item-available");
 const menuItemActive = document.querySelector("#menu-item-active");
+const reportsSection = document.querySelector("#reports-management");
+const reportsRefresh = document.querySelector("#reports-refresh");
+const reportElements = {
+  revenue: {
+    status: document.querySelector("#revenue-report-status"),
+    rows: document.querySelector("#revenue-report-rows"),
+  },
+  orderCounts: {
+    status: document.querySelector("#order-count-report-status"),
+    rows: document.querySelector("#order-count-report-rows"),
+  },
+  popularItems: {
+    status: document.querySelector("#popular-items-report-status"),
+    rows: document.querySelector("#popular-items-report-rows"),
+  },
+};
 
 // Login elements
 const loginForm = document.querySelector("#management-login-form");
@@ -110,15 +126,23 @@ loginForm.addEventListener("submit", async (event) => {
     }
 
     accessToken = data.access_token;
+    const user = await requestJson("/customers/me");
 
     loginPassword.value = "";
     setStatus(loginStatus, "Successfully logged in.");
     logoutButton.hidden = false;
+    reportsSection.hidden = user.role !== "admin";
 
     await loadRestaurants();
+
+    if (user.role === "admin") {
+      await loadReports();
+    }
   } catch (error) {
     accessToken = null;
     logoutButton.hidden = true;
+    reportsSection.hidden = true;
+    clearReports();
 
     setStatus(
       loginStatus,
@@ -142,6 +166,8 @@ logoutButton.addEventListener("click", () => {
 
   restaurantSelect.value = "";
   menuSection.hidden = true;
+  reportsSection.hidden = true;
+  clearReports();
 
   restaurantFormHeading.textContent = "Create a restaurant";
   restaurantSubmit.textContent = "Create restaurant";
@@ -255,6 +281,74 @@ async function loadMenu(restaurant) {
       true
     );
   }
+}
+
+function renderReportRows(tbody, rows, values) {
+  tbody.replaceChildren();
+
+  rows.forEach((row) => {
+    const tableRow = document.createElement("tr");
+
+    values(row).forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      tableRow.append(cell);
+    });
+
+    tbody.append(tableRow);
+  });
+}
+
+async function loadReport(url, elements, emptyMessage, values) {
+  setStatus(elements.status, "Loading report...");
+
+  try {
+    const rows = await requestJson(url);
+    renderReportRows(elements.rows, rows, values);
+    setStatus(elements.status, rows.length ? "" : emptyMessage);
+  } catch (error) {
+    elements.rows.replaceChildren();
+    setStatus(
+      elements.status,
+      `Report could not be loaded: ${error.message}`,
+      true
+    );
+  }
+}
+
+async function loadReports() {
+  const currency = new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD",
+  });
+
+  await Promise.all([
+    loadReport(
+      "/reports/revenue-by-restaurant",
+      reportElements.revenue,
+      "No delivered revenue to report.",
+      (row) => [row.restaurant_name, currency.format(row.revenue)]
+    ),
+    loadReport(
+      "/reports/order-counts-by-status",
+      reportElements.orderCounts,
+      "No order statuses to report.",
+      (row) => [row.status, String(row.count)]
+    ),
+    loadReport(
+      "/reports/most-ordered-items",
+      reportElements.popularItems,
+      "No ordered items to report.",
+      (row) => [row.item_name, String(row.quantity_ordered)]
+    ),
+  ]);
+}
+
+function clearReports() {
+  Object.values(reportElements).forEach(({ status, rows }) => {
+    setStatus(status, "");
+    rows.replaceChildren();
+  });
 }
 
 function renderMenu() {
@@ -431,6 +525,7 @@ menuForm.addEventListener("submit", async (event) => {
 });
 
 menuCancelEdit.addEventListener("click", resetMenuForm);
+reportsRefresh.addEventListener("click", loadReports);
 
 // Load the public restaurant list when the page opens.
 loadRestaurants();
