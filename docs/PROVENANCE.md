@@ -442,3 +442,16 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: I decided to seed completed orders and chose them (one per restaurant, demo customer and demo driver). AI wrote the script that created them through the API on a copy of data/, so they carry real snapshots and delivery records instead of hand-written JSON.
 - Validation: Checked the report totals against menu prices (45.97, 40.96, 32.97; Salmon Roll x3 top item; 3 delivered). Ran `python -m pytest -q` (395 passed; data/ unchanged by tests). docs/milestone3/data/ matches data/ exactly.
 - PR: #69
+
+---
+
+## Entry 36 — Admin Reports Decision Receipt
+
+- Student(s): Manveer Sandhu
+- Artifact: docs/decision-receipt-reports.md
+- Label: AI-ASSISTED
+- AI tool: Copilot SDK in VS Code
+- Purpose: Record the engineering decision behind the read-only admin report routes and `ReportService`.
+- Influence: I identified the report implementation as the decision to document and selected the existing code and tests as evidence. AI inspected the route, service, models, README, test suite, and repository history, then wrote the receipt to match the project's existing decision-receipt format.
+- Validation: Confirmed that the receipt accurately references the report endpoints and implementation. Ran `python -m pytest tests/test_report_routes.py tests/test_report_service.py -q`; 12 report tests passed.
+- PR: 71
