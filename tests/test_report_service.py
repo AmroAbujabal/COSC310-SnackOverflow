@@ -110,9 +110,109 @@ def test_empty_orders_return_empty_revenue_and_zero_counts(order_repo, tmp_path)
     restaurants = restaurant_repo(tmp_path, [])
 
     assert service.revenue_by_restaurant(restaurants) == []
+    assert service.most_ordered_items() == []
     assert [row.model_dump() for row in service.order_counts_by_status()] == [
         {"status": status, "count": 0} for status in ORDER_STATUSES
     ]
+
+
+def test_most_ordered_items_sums_quantities_and_excludes_cancelled_orders(
+    order_repo, tmp_path
+):
+    (tmp_path / "orders.json").write_text(
+        json.dumps(
+            [
+                {
+                    **order_row(1, 1, 20, "delivered"),
+                    "lines": [
+                        {
+                            "item_id": 1,
+                            "name": "Zesty Ziti",
+                            "unit_price": 5,
+                            "quantity": 2,
+                            "line_total": 10,
+                        },
+                        {
+                            "item_id": 2,
+                            "name": "Apple Tart",
+                            "unit_price": 5,
+                            "quantity": 3,
+                            "line_total": 15,
+                        },
+                    ],
+                    "total": 25,
+                },
+                {
+                    **order_row(2, 1, 20, "placed"),
+                    "lines": [
+                        {
+                            "item_id": 1,
+                            "name": "Zesty Ziti",
+                            "unit_price": 5,
+                            "quantity": 3,
+                            "line_total": 15,
+                        },
+                    ],
+                    "total": 15,
+                },
+                {
+                    **order_row(3, 1, 20, "cancelled"),
+                    "lines": [
+                        {
+                            "item_id": 2,
+                            "name": "Apple Tart",
+                            "unit_price": 5,
+                            "quantity": 10,
+                            "line_total": 50,
+                        },
+                    ],
+                    "total": 50,
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = ReportService(order_repo).most_ordered_items()
+
+    assert [row.model_dump() for row in result] == [
+        {"item_id": 1, "item_name": "Zesty Ziti", "quantity_ordered": 5},
+        {"item_id": 2, "item_name": "Apple Tart", "quantity_ordered": 3},
+    ]
+
+
+def test_most_ordered_items_breaks_quantity_ties_by_name(order_repo, tmp_path):
+    (tmp_path / "orders.json").write_text(
+        json.dumps(
+            [
+                {
+                    **order_row(1, 1, 20, "delivered"),
+                    "lines": [
+                        {
+                            "item_id": 1,
+                            "name": "Zulu Cake",
+                            "unit_price": 5,
+                            "quantity": 2,
+                            "line_total": 10,
+                        },
+                        {
+                            "item_id": 2,
+                            "name": "Alpha Cake",
+                            "unit_price": 5,
+                            "quantity": 2,
+                            "line_total": 10,
+                        },
+                    ],
+                    "total": 20,
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = ReportService(order_repo).most_ordered_items()
+
+    assert [row.item_name for row in result] == ["Alpha Cake", "Zulu Cake"]
 
 
 def test_order_counts_by_status(order_repo, tmp_path):

@@ -12,3 +12,9 @@ class RestaurantRevenue(BaseModel):
 class OrderStatusCount(BaseModel):
     status: OrderStatus
     count: int = Field(ge=0)
+
+
+class MostOrderedItem(BaseModel):
+    item_id: int
+    item_name: str
+    quantity_ordered: int = Field(ge=0)
