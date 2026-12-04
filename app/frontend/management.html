@@ -173,6 +173,49 @@
           </button>
         </form>
       </section>
+
+      <section
+        id="reports-management"
+        aria-labelledby="reports-management-heading"
+        hidden
+      >
+        <h2 id="reports-management-heading">Reports</h2>
+        <p>Admin reports based on current order data.</p>
+        <button id="reports-refresh" type="button">Refresh reports</button>
+
+        <section aria-labelledby="revenue-report-heading">
+          <h3 id="revenue-report-heading">Delivered revenue by restaurant</h3>
+          <p id="revenue-report-status" role="status" aria-live="polite"></p>
+          <table>
+            <thead>
+              <tr><th scope="col">Restaurant</th><th scope="col">Revenue</th></tr>
+            </thead>
+            <tbody id="revenue-report-rows"></tbody>
+          </table>
+        </section>
+
+        <section aria-labelledby="order-count-report-heading">
+          <h3 id="order-count-report-heading">Orders by status</h3>
+          <p id="order-count-report-status" role="status" aria-live="polite"></p>
+          <table>
+            <thead>
+              <tr><th scope="col">Status</th><th scope="col">Orders</th></tr>
+            </thead>
+            <tbody id="order-count-report-rows"></tbody>
+          </table>
+        </section>
+
+        <section aria-labelledby="popular-items-report-heading">
+          <h3 id="popular-items-report-heading">Most ordered items</h3>
+          <p id="popular-items-report-status" role="status" aria-live="polite"></p>
+          <table>
+            <thead>
+              <tr><th scope="col">Item</th><th scope="col">Quantity ordered</th></tr>
+            </thead>
+            <tbody id="popular-items-report-rows"></tbody>
+          </table>
+        </section>
+      </section>
     </main>
   </body>
 </html>

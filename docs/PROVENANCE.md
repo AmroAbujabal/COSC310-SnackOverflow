@@ -406,7 +406,18 @@ Each team member adds their own entries in the same PR as the work they describe
 
 ---
 
-## Entry 33 — M3 Seed Orders and Release Reference Data
+## Entry 32 — Management Reports Frontend
+
+- Student(s): Manveer Sandhu
+- Artifact: app/frontend/management.html, app/frontend/management.js, tests/test_frontend.py, README.md
+- Label: AI-GENERATED
+- AI tool: Copilot SDK in VS Code
+- Purpose: Integrate revenue, order-count, and most-ordered-item reports into the management frontend for admins.
+- Influence: Used AI-generated frontend integration and tests. The UI uses the existing admin-only report endpoints and displays loading, empty, and error states.
+- Validation: Ran `python -m pytest tests/test_frontend.py tests/test_report_routes.py` (8 passed).
+- PR: 70
+
+## Entry 34 — M3 Seed Orders and Release Reference Data
 
 - Student(s): Amro
 - Artifact: data/orders.json, data/deliveries.json, docs/milestone3/data/, README.md
