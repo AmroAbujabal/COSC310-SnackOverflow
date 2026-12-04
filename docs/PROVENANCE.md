@@ -403,3 +403,16 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: I decided to start it once delivery was on main, to drive it only through the API with the seeded demo accounts (no hand-made tokens or records), and to keep it separate from the M2 integration test. AI wrote the test.
 - Validation: Ran `python -m pytest -q` (391 passed after rebasing on the reports PR; data/ unchanged). Broke the code three ways (delivery leaves the order out_for_delivery, cancel allowed while preparing, driver loses the delivery address); the test failed each time, then restored. The cancel case first passed by mistake, so the cancel check moved to the preparing step.
 - PR: #65
+
+---
+
+## Entry 32 — Management Reports Frontend
+
+- Student(s): Manveer Sandhu
+- Artifact: app/frontend/management.html, app/frontend/management.js, tests/test_frontend.py, README.md
+- Label: AI-GENERATED
+- AI tool: Copilot SDK in VS Code
+- Purpose: Integrate revenue, order-count, and most-ordered-item reports into the management frontend for admins.
+- Influence: Used AI-generated frontend integration and tests. The UI uses the existing admin-only report endpoints and displays loading, empty, and error states.
+- Validation: Ran `python -m pytest tests/test_frontend.py tests/test_report_routes.py` (8 passed).
+- PR: Pending
