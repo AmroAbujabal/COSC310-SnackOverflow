@@ -16,5 +16,23 @@
     "address": "SnackOverflow Demo Restaurant",
     "role": "owner",
     "is_active": true
+  },
+  {
+    "id": 3,
+    "name": "SnackOverflow Demo Customer",
+    "email": "customer@snackoverflow.demo",
+    "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$Kp8kSYY4gtZejBC5gRt0YA$Ya2XFFuLRpf+fPPfreuqKlbRuI8itEGRPgIKbltCESY",
+    "address": "SnackOverflow Demo Customer",
+    "role": "customer",
+    "is_active": true
+  },
+  {
+    "id": 4,
+    "name": "SnackOverflow Demo Driver",
+    "email": "driver@snackoverflow.demo",
+    "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$mUCM5wwE7LMLHPiQ23BU0w$dxQfwv4mihKbyFRkvXCNlMZN/2snqoc6j5GOjvwTTpk",
+    "address": "SnackOverflow Demo Driver",
+    "role": "driver",
+    "is_active": true
   }
 ]

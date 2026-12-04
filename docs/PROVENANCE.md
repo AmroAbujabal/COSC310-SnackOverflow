@@ -429,3 +429,16 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: I chose which limitations to list from the M2/M3 code reviews (global cart lock, checkout undo, id reuse). AI checked each claim against the code, found the delivery/order two-save case, and drafted the table.
 - Validation: Checked every row against the code on main (`checkout_service.py`, `order_repository.py`, `delivery_service.py`, `dependencies/auth.py`, the backend Dockerfile) and the tests it cites; `python -m pytest -q` still passes.
 - PR: #67
+
+---
+
+## Entry 34 — M3 Seed Orders and Release Reference Data
+
+- Student(s): Amro
+- Artifact: data/orders.json, data/deliveries.json, docs/milestone3/data/, README.md
+- Label: AI-ASSISTED
+- AI tool: Claude
+- Purpose: The seed data had no orders, so all three admin reports were empty when the release images are loaded. Add three delivered orders (one per restaurant) and refresh the release reference copy in docs/milestone3/data/.
+- Influence: I decided to seed completed orders and chose them (one per restaurant, demo customer and demo driver). AI wrote the script that created them through the API on a copy of data/, so they carry real snapshots and delivery records instead of hand-written JSON.
+- Validation: Checked the report totals against menu prices (45.97, 40.96, 32.97; Salmon Roll x3 top item; 3 delivered). Ran `python -m pytest -q` (395 passed; data/ unchanged by tests). docs/milestone3/data/ matches data/ exactly.
+- PR: #69

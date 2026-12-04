@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": 1,
+    "order_id": 1,
+    "driver_id": 4,
+    "status": "delivered",
+    "created_at": "2026-12-03T23:27:20.074565Z",
+    "updated_at": "2026-12-03T23:27:20.104129Z"
+  },
+  {
+    "id": 2,
+    "order_id": 2,
+    "driver_id": 4,
+    "status": "delivered",
+    "created_at": "2026-12-03T23:27:20.177624Z",
+    "updated_at": "2026-12-03T23:27:20.231351Z"
+  },
+  {
+    "id": 3,
+    "order_id": 3,
+    "driver_id": 4,
+    "status": "delivered",
+    "created_at": "2026-12-03T23:27:20.290408Z",
+    "updated_at": "2026-12-03T23:27:20.321989Z"
+  }
+]
