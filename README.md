@@ -122,7 +122,7 @@ The restaurant browsing page is at http://127.0.0.1:8000/ and the management fro
 | GET | `/reports/order-counts-by-status` | Counts orders for every status; admin only; statuses with no orders have count `0`, including when there are no orders |
 | GET | `/reports/most-ordered-items` | Quantities summed by menu item across non-cancelled orders; admin only; sorted by quantity descending, then item name ascending; returns `[]` when there are no non-cancelled orders |
 
-The customer front end supports registration and sign-in, profile management, browsing menus, adding and updating cart items, checkout, and viewing order history and details. The management front end can create and edit restaurants and menu items, manage deliveries, and update delivery progress. Admins can also assign drivers and view delivered revenue, order counts by status, and the most-ordered items.
+The customer front end supports registration and sign-in, profile management, browsing menus, adding and updating cart items, checkout, and viewing order history and details. The management front end supports creating and editing restaurants and menu items, as well as viewing delivered revenue, order counts by status, and the most-ordered items. Delivery management, including creating deliveries, assigning drivers, and updating delivery progress, is available through the API endpoints documented above and the interactive API documentation at `/docs`.
 
 ## Demo management accounts
 
