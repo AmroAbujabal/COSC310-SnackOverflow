@@ -442,3 +442,15 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: I decided to seed completed orders and chose them (one per restaurant, demo customer and demo driver). AI wrote the script that created them through the API on a copy of data/, so they carry real snapshots and delivery records instead of hand-written JSON.
 - Validation: Checked the report totals against menu prices (45.97, 40.96, 32.97; Salmon Roll x3 top item; 3 delivered). Ran `python -m pytest -q` (395 passed; data/ unchanged by tests). docs/milestone3/data/ matches data/ exactly.
 - PR: #69
+
+---
+
+## Entry 37 — Sprint Planning Document Formatting
+
+- Student(s): Manveer Sandhu
+- Artifact: scrum/scrum1.md, scrum/scrum2.md, scrum/scrum3.md, scrum/scrum4.md
+- Label: AI-ASSISTED
+- AI tool: Copilot SDK in VS Code
+- Purpose: Format the sprint documents using `scrum/SPRINT-Planning-Template.md`.
+- Influence: I selected the template and asked AI to reorganize the existing sprint assignments, goals and notes into its sections. The sprint date and planning meeting date fields were left blank.
+- Validation: Checked that the documents follow the template's section structure and that date fields are blank. No tests were run because this was a documentation-only change.
