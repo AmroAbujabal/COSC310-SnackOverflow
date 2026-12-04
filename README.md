@@ -180,6 +180,25 @@ An order records the transaction as it happened at checkout. Later menu, restaur
 
 Orders saved before `restaurant_name` and `delivery_address` existed load with those fields empty (`null`).
 
+## Known limitations
+
+These come from storing data in JSON files instead of a database. Each one is
+acceptable for a single-server coursework demo. A database with transactions
+would fix the rows where related records are saved by separate writes
+(checkout, the checkout undo, delivery and order), and its row locking would
+remove the single-process limit. Browser-only sign-out and the global cart lock
+are design choices that a database alone would not change: they need a token
+revocation list and per-customer locks.
+
+| Limitation | What can happen | How we reduce it |
+| --- | --- | --- |
+| **One server process only** | The locks that stop two requests from overwriting each other's writes (`cart_lock`, `order_lock`, `delivery_lock`) live in memory, so they only work within one process. Running uvicorn with `--workers 2` or more could lose updates. | The app and the Docker image run one worker. |
+| **Checkout is not a real transaction** | Checkout saves the order, then empties the cart. If emptying the cart fails, checkout deletes the order again so a retry can't order the same cart twice. If that delete also fails, or the process crashes between the two writes, the order and the full cart can both remain. | The order is saved first, so a failed save never empties the cart (tested). A failed undo is logged and the original error is returned. |
+| **A checkout undo can remove an order someone already saw** | For the few milliseconds between saving the order and undoing it, the order is visible, and an owner could accept it. The undo then deletes it anyway, and because new ids are "highest id + 1", the next order can reuse the deleted order's id. | The window only exists when emptying the cart fails, which no normal request triggers. |
+| **Delivery and order are saved separately** | When a driver marks a delivery `picked_up` or `delivered`, the delivery is saved first and the order's status second. If the second save fails, the delivery can say `delivered` while the order still says `out_for_delivery`. Retrying the same update is then rejected, because the delivery has already advanced and the order endpoint cannot set delivery states, so the two records have to be reconciled by hand in the data files. | Both transitions are checked before either record is written, and both locks are held throughout, so only a storage failure, not another request, can split them. |
+| **All checkouts wait for each other** | Checkout holds the global `cart_lock` for its whole run, so one customer's checkout makes every other cart action wait briefly. | Holding the lock prevents a double click from turning one cart into two orders. Per-customer locks would remove the wait. |
+| **Sign-out happens only in the browser** | Tokens are not stored on the server, so signing out deletes the token from the browser but the token itself stays valid until it expires (30 minutes). | Every request reloads the user, so a deactivated account is refused immediately even with an unexpired token. |
+
 ## Running tests
 
 ```bash

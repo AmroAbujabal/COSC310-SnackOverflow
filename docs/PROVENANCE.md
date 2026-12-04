@@ -419,6 +419,19 @@ Each team member adds their own entries in the same PR as the work they describe
 
 ---
 
+## Entry 33 — README Known Limitations
+
+- Student(s): Amro
+- Artifact: README.md
+- Label: AI-ASSISTED
+- AI tool: Claude
+- Purpose: Document the known limitations of using JSON storage without transactions, as Milestone 3 asks ("document known limitations or compensating strategies").
+- Influence: I chose which limitations to list from the M2/M3 code reviews (global cart lock, checkout undo, id reuse). AI checked each claim against the code, found the delivery/order two-save case, and drafted the table.
+- Validation: Checked every row against the code on main (`checkout_service.py`, `order_repository.py`, `delivery_service.py`, `dependencies/auth.py`, the backend Dockerfile) and the tests it cites; `python -m pytest -q` still passes.
+- PR: #67
+
+---
+
 ## Entry 34 — M3 Seed Orders and Release Reference Data
 
 - Student(s): Amro
