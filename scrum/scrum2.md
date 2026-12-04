@@ -1,77 +1,163 @@
-Kenneth Customers + Auth (he built the createupdate and persistence code in M1)
+# Sprint Planning 2
 
-Build
+## Sprint Information
 
-modelscustomer.py, repositoriescustomer_repository.py, datacustomers.json
-Register, get, update details and address, and deactivate a customer.
-Sign in with hashed passwords and a token.
-A get_current_user dependency and a require_role(...) check, returning 401403 for bad requests.
-Restrict restaurant and menu createupdate to owneradmin roles.
+- **Sprint / Milestone:** Milestone 2
+- **Facilitator:** Manveer
 
-Improvement a shared JsonRepository base class that removes the duplicated loadsavenext-ID code. He wrote both copies, so this is a natural fit. Also update conftest.py to write every data file to the temp folder.
+### Team Members
 
-Get done first merge a minimal get_current_user early, because everyone else depends on it.
+- [x] Amro
+- [x] Al-Munther
+- [x] Kenneth
+- [x] Manveer
 
-Al-Munther Menu availability + Cart (he built the menu code in M1)
+---
 
-Build
+## 1. Sprint Goal
 
-Add available bool = True to MenuItem, plus a way to deactivate an item.
-Hide unavailable items from the customer menu.
-modelscart.py, repositoriescart_repository.py, servicescart_service.py, routescart.py, datacarts.json.
-Cart operations get or create the active cart, add an item, change a quantity, remove an item, clear the cart, and calculate totals on the backend.
-Rules
-one active cart per customer
-items from one restaurant per cart
-no unavailable, deactivated or nonexistent items
-quantities must be valid
-a deactivated customer gets blocked
+> What should the team have working by the end of this sprint?
 
-Improvement one MenuService.get_orderable_item() that both the cart and checkout call, so the “is this item valid” check lives in one place. Also make get_menu raise an error instead of returning None.
+**Sprint Goal:**
 
-Get done first the available flag, since checkout needs it to recheck items.
+Complete and integrate customer authentication, menu availability, carts, checkout and orders, with a working frontend, tests, documentation, and release.
 
-Amr Checkout + Orders + integration (you built restaurants and did the end-to-end check in M1)
+---
 
-Build
+## 2. Sprint Backlog
 
-modelsorder.py, repositoriesorder_repository.py, servicescheckout_service.py, routesorders.py, dataorders.json.
-POST checkout, which
-rechecks the customer, cart, item availability and prices
-recalculates the total
-saves the order
-clears the cart only after the save succeeds
-GET orders{id} and GET customers{id}orders. Store item names and prices on the order itself, so the order history stays accurate if the menu changes later.
-The integration test that walks Customer → Menu → Cart → Checkout → Order.
-The restart persistence check.
+Select the user stories that the team commits to working on during this sprint.
 
-Improvement a base DomainError class with subclasses (NotFoundError, BusinessRuleError, ForbiddenError) and one handler in main.py that turns them into HTTP responses. Then replace the HTTPException calls in menus.py. Do this early so Kenneth and Al-Munther raise the same exceptions.
+| User Story | Description | Priority | Primary Owner | Dependencies |
+|---|---|---|---|---|
+| Customer accounts and authentication | Registration, sign-in, customer profile updates/deactivation, token authentication and role checks; restrict restaurant/menu writes to owner/admin. | High | Kenneth | Minimal `get_current_user` and shared domain errors |
+| Menu availability and cart | Mark menu items available/deactivated; customer menu filtering; cart operations, backend totals, and cart rules. | High | Al-Munther | Availability flag, customer authentication |
+| Checkout and orders | Revalidate customer/cart/items/prices; save order before clearing cart; order history, persistence and integration checks. | High | Amro | Auth, menu availability, `get_orderable_item`, domain errors |
+| Frontend, documentation and release | Registration/sign-in, authenticated requests, cart and checkout/order views, shared API client, documentation and release submission. | High | Manveer | Merged backend endpoints and auth |
+| Shared repository and test setup | Extract shared JSON repository behavior and make tests write data files to a temporary directory. | Medium | Kenneth | Existing repository implementations |
 
-Manveer (Cucumber1273) Frontend + docs + submission (same role as M1)
+> **Important:** Primary ownership means that the student is responsible for coordinating the work. It does not mean that the student works alone or that other team members cannot contribute.
 
-Build
+---
 
-Register and log-in screens.
-Store the token and send it with every request.
-Cart page with add, change-quantity and remove, showing the total from the backend.
-Checkout button and an order confirmation or history view.
-Send the token from the management page too, so restricted actions work after auth lands.
-Docs README, docsmilestonesM2.md, docsPROVENANCE.md, and Team Receipt M2.3 (he collects everyone’s improvement and links to their PRs and tests).
-Release the m2-integrated-system tag, the commit SHA, and the Canvas submission.
+## 3. Task Decomposition
 
-Improvement one shared api.js client (base URL, auth header, error handling) to replace the separate fetch code in app.js and management.js.
+Break larger user stories into smaller tasks that can be implemented, reviewed, and tested.
 
-Order and shared files
-Week 1
-Amr the error classes.
-Kenneth the auth dependency and the base repo.
-Al-Munther the available flag.
-These are small PRs, and everything else builds on them.
-Weeks 2–3
-Kenneth customers.
-Al-Munther cart.
-Amr checkout and orders.
-Manveer frontend pages against the merged endpoints.
-Week 4 the integration test passes, everyone runs through the demo scenarios, then tag and submit.
+### User Story — Customer accounts and authentication
 
-Everyone will touch coreconfig.py (add your data file), main.py (register your router) and conftest.py, so keep those edits small to avoid merge conflicts. Each owner writes the
+- [ ] Add `models/customer.py`, `repositories/customer_repository.py`, and `data/customers.json`.
+- [ ] Implement customer registration, retrieval, profile/address updates, and deactivation.
+- [ ] Implement sign-in with hashed passwords and a token.
+- [ ] Add `get_current_user` and `require_role(...)` with 401/403 behavior.
+- [ ] Restrict restaurant and menu create/update operations to owner/admin roles.
+- [ ] Extract a shared `JsonRepository` base class for load/save/next-ID behavior.
+- [ ] Update `conftest.py` to use temporary data files.
+- [ ] Add service, repository, API, and OpenAPI response/error tests and documentation.
+
+### User Story — Menu availability and cart
+
+- [ ] Add `available: bool = True` to `MenuItem` and support deactivation.
+- [ ] Hide unavailable items from the customer menu.
+- [ ] Add cart models, repository, service, routes, and `data/carts.json`.
+- [ ] Implement active-cart retrieval/creation, add/update/remove/clear operations, and backend totals.
+- [ ] Enforce one active cart per customer and one restaurant per cart.
+- [ ] Reject unavailable, deactivated, nonexistent items and invalid quantities; block deactivated customers.
+- [ ] Add shared `MenuService.get_orderable_item()` for cart and checkout; make `get_menu` raise an error instead of returning `None`.
+- [ ] Add service, repository, API, and OpenAPI response/error tests and documentation.
+
+### User Story — Checkout and orders
+
+- [ ] Add order models, repository, service, routes, and `data/orders.json`.
+- [ ] Implement `POST /checkout`; recheck customer, cart, item availability and prices, then recalculate the total.
+- [ ] Save the order before clearing the cart; leave the cart intact if saving fails.
+- [ ] Implement `GET /orders/{id}` and `GET /customers/{id}/orders`.
+- [ ] Store item names and prices on orders so history remains accurate after menu changes.
+- [ ] Add the Customer → Menu → Cart → Checkout → Order integration test and restart-persistence check.
+- [ ] Add a `DomainError` hierarchy (`NotFoundError`, `BusinessRuleError`, `ForbiddenError`) and one HTTP handler; replace `HTTPException` calls in `menus.py`.
+- [ ] Add service, repository, API, and OpenAPI response/error tests and documentation.
+
+### User Story — Frontend, documentation and release
+
+- [ ] Build registration and log-in screens.
+- [ ] Store the token and send it with every request, including management-page requests.
+- [ ] Build a cart page with add, quantity change and removal, showing the backend total.
+- [ ] Add checkout and an order confirmation or history view.
+- [ ] Add a shared `api.js` client for base URL, auth header and error handling, replacing separate fetch code in `app.js` and `management.js`.
+- [ ] Update README, `docs/milestones/M2.md`, `docs/PROVENANCE.md`, and Team Receipt M2.3 with improvements, PRs and tests.
+- [ ] Create the `m2-integrated-system` tag, record the commit SHA, and prepare the Canvas submission.
+
+---
+
+## 4. Dependencies and Integration
+
+Identify work that depends on another team member, subsystem, or component.
+
+| Dependency | Related User Stories | Who is Responsible? | Planned Resolution |
+|---|---|---|---|
+| Domain error classes and handler | Customer auth, cart, checkout/orders | Amro | Implement early so other owners use the same exception families |
+| Minimal `get_current_user` | Customer auth, cart, frontend | Kenneth | Merge early; other work depends on authentication |
+| Menu availability flag | Menu availability/cart, checkout/orders | Al-Munther | Implement first so checkout can recheck items |
+| Shared `get_orderable_item()` | Cart, checkout/orders | Al-Munther | Provide one shared orderability check for both callers |
+| Shared files: `core/config.py`, `main.py`, `conftest.py` | All backend stories | All owners | Keep each edit small; coordinate router registration and test data setup |
+| Merged backend endpoints | Frontend | Manveer | Build frontend pages against the integrated endpoints |
+
+### Integration Plan
+
+Week 1: Amro implements error classes; Kenneth implements the auth dependency and base repository; Al-Munther adds the availability flag. These small PRs unblock the remaining work.
+
+Weeks 2–3: Kenneth builds customer features, Al-Munther builds the cart, Amro builds checkout and orders, and Manveer builds frontend pages against merged endpoints.
+
+Week 4: Pass the integration test, have everyone run through demo scenarios, then tag and submit. Each owner writes service, repository and API tests and OpenAPI response/error documentation for their part.
+
+---
+
+## 5. Risks and Potential Blockers
+
+Identify anything that could prevent the team from achieving the sprint goal.
+
+| Risk / Blocker | Impact | Planned Action | Owner |
+|---|---|---|---|
+| Auth or domain errors land late | Cart, checkout and frontend integration are blocked | Merge minimal auth and shared domain errors early | Kenneth / Amro |
+| Shared-file conflicts in `core/config.py`, `main.py` and `conftest.py` | Merge conflicts and broken integration | Keep changes small and coordinate shared-file edits | All |
+| Cart and checkout implement different item validation | Cart may accept items checkout rejects | Share `MenuService.get_orderable_item()` | Al-Munther |
+| Cart is cleared before a failed order save | Customer cart/order data can be lost or inconsistent | Save order first and test persistence failure | Amro |
+| Frontend work starts before API contracts stabilize | Rework and integration delays | Build pages against merged endpoints | Manveer |
+
+---
+
+## 6. Definition of Done
+
+For work to be considered **DONE**, the team agrees that it must satisfy the following:
+
+- [ ] Requirements/acceptance criteria are satisfied.
+- [ ] Business logic is implemented in the appropriate service layer.
+- [ ] Persistence is handled through the repository layer.
+- [ ] Appropriate unit tests are included.
+- [ ] Appropriate integration/API tests are included.
+- [ ] Tests pass.
+- [ ] Code has been reviewed by at least one teammate.
+- [ ] Review feedback has been addressed.
+- [ ] Documentation has been updated where necessary.
+- [ ] The change is integrated into the team's working version.
+- [ ] No known critical defects remain.
+
+---
+
+## 7. Sprint Commitment
+
+Before ending the meeting, each team member should confirm their understanding of the sprint plan.
+
+| Team Member | Initial Responsibilities | Confirmed |
+|---|---|---|
+| Kenneth | Customers, authentication, shared JSON repository and test data setup | ☐ |
+| Al-Munther | Menu availability and cart | ☐ |
+| Amro | Checkout, orders, domain errors and integration | ☐ |
+| Manveer | Frontend, documentation and release submission | ☐ |
+
+---
+
+## Meeting Notes
+
+- Everyone will use their own feature branch, open a GitHub Issue for their work, have another teammate review their PR, add their own `PROVENANCE` entries, and add regression tests for bugs they fix.
+- The team will touch shared configuration, router registration and test setup; coordinate those edits to avoid merge conflicts.

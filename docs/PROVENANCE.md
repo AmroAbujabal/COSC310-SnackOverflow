@@ -445,6 +445,7 @@ Each team member adds their own entries in the same PR as the work they describe
 
 ---
 
+
 ## Entry 36 — Admin Reports Decision Receipt
 
 - Student(s): Manveer Sandhu
@@ -455,3 +456,13 @@ Each team member adds their own entries in the same PR as the work they describe
 - Influence: I identified the report implementation as the decision to document and selected the existing code and tests as evidence. AI inspected the route, service, models, README, test suite, and repository history, then wrote the receipt to match the project's existing decision-receipt format.
 - Validation: Confirmed that the receipt accurately references the report endpoints and implementation. Ran `python -m pytest tests/test_report_routes.py tests/test_report_service.py -q`; 12 report tests passed.
 - PR: 71
+- ## Entry 37 — Sprint Planning Document Formatting
+
+- Student(s): Manveer Sandhu
+- Artifact: scrum/scrum1.md, scrum/scrum2.md, scrum/scrum3.md, scrum/scrum4.md
+- Label: AI-ASSISTED
+- AI tool: Copilot SDK in VS Code
+- Purpose: Format the sprint documents using `scrum/SPRINT-Planning-Template.md`.
+- Influence: I selected the template and asked AI to reorganize the existing sprint assignments, goals and notes into its sections. The sprint date and planning meeting date fields were left blank.
+- Validation: Checked that the documents follow the template's section structure and that date fields are blank. No tests were run because this was a documentation-only change.
+- PR: #73
